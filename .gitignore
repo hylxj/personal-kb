@@ -1,0 +1,10 @@
+# Local generated SQLite index & cache (rebuilt automatically on each machine)
+.kb_index.db
+.kb_index.db-journal
+.kb_index.db-wal
+.kb_index.db-shm
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+scratch/

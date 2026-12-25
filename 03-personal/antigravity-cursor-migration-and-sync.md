@@ -1,0 +1,30 @@
+---
+title: Cursor 到 Antigravity 技能/规则迁移、跨机同步与日常使用备忘
+category: 03-personal
+tags: [antigravity, cursor, skills, sync, privacy, proxy, workflow]
+summary: 记录 Cursor 本地与云端技能/规则迁移至 Antigravity 的标准路径、GitHub 私有库跨机同步方案、Google 家庭组隐私隔离结论及常用 UI/额度/代理排查备忘。
+updated: 2026-12-25
+sources: [85c4b28a-cc2d-4678-86b0-42b1825a8b46, ea2dbac9-72ed-4716-b653-eef238392bfc, bd0e8abd-8c1b-4e2e-b6a5-2eab8f888dc5]
+---
+
+## 1. Cursor → Antigravity 迁移路径与规范转换
+
+- **项目级技能**：`.cursor/skills/` 与 Antigravity 完全兼容，直接复制至 `.agents/skills/`。
+- **Cursor 云端/市场技能本地缓存路径**：
+  `C:\Users\huangyu\AppData\Local\Cursor\AgentStores\cursor_agent_stores\u450337237\files\skills`
+- **规则转换**：`.cursor/rules/*.mdc` 迁移至 `.agents/rules/*.md`，将 `alwaysApply: true` 改为 Antigravity 原生 frontmatter `trigger: always_on`。
+- **生效作用域**：
+  - 仅当前项目：`.agents/rules/*.md`、`.agents/skills/*/SKILL.md`
+  - 全局跨项目：`~/.gemini/config/rules/*.md`、`~/.gemini/config/skills/*/SKILL.md`
+
+## 2. 跨电脑同步与隐私边界
+
+- **会话存储**：本地 Agent 会话存在 `C:\Users\huangyu\.gemini\antigravity\`，**不会**随 Google 账号自动跨机同步。
+- **Google 家庭组隐私**：仅共享订阅权益与存储配额，成员间的对话、Skills、Google Drive 完全隔离。
+- **技能跨机同步仓库**：`https://github.com/hylxj/skill`（本地 `d:\工作项目\skill`），日常推送 `cd d:\工作项目\skill; .\sync.ps1 -Push`。
+
+## 3. 客户端操作、额度与本机代理备忘
+
+- **对话列表按文件夹分组**：左侧点筛选图标 → `Group by` 改为 **`Repo`** 或 **`Project`**（勿选 `Status`）。
+- **额度查看**：Antigravity 输入 `/quota` 或 `/usage`（Flash 模型消耗远低于 Pro）。
+- **本机代理环境**：FlClash（配置目录 `C:\Users\huangyu\AppData\Roaming\com.follow\clash`，监听 `127.0.0.1:7890`，规则分流）；若终端内网请求异常，检查 IDE 进程继承的 `NO_PROXY` 是否出现异常拼接。

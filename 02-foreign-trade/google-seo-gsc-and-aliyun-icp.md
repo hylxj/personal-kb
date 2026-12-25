@@ -1,0 +1,49 @@
+---
+title: 外贸独立站 Google SEO / GSC 排障与阿里云域名备案规则
+category: 02-foreign-trade
+tags: [Google SEO, GSC, 独立站, dinggangpower, 阿里云备案, 结构化数据]
+summary: 总结外贸独立站（dinggangpower.com）Google 收录提速、GSC 常见报错（Sitemap 裸 IP、Merchant offers、canonical 重复页）修复及阿里云个人/企业备案与海外免备案规则。
+updated: 2026-12-25
+sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
+---
+
+## 一、阿里云域名备案与海外免备案规则
+
+- **域名实名认证（必做）**：买完域名后个人身份证即可实名。
+- **ICP 备案取决于服务器位置**：
+  - **中国大陆服务器**：必须 ICP 备案。个人备案只能放纯个人非经营内容（禁止出现公司名、工厂产品、报价）；做企业/产品展示必须用**公司营业执照**备案。
+  - **备案主体一致性**：网页展示的公司全称必须与备案营业执照一致，否则审核驳回或上线抽查注销备案（若展示品牌名，页脚版权与关于我们需落款备案公司全称）。
+  - **香港 / 海外服务器（外贸站最省心）**：**完全不需要 ICP 备案**，域名实名后直接解析上线，网页展示工厂名/外贸公司名/英文品牌完全自由，且海外访问更快。
+
+---
+
+## 二、外贸发电机独立站 Google SEO 核心打法
+
+1. **新站第 1 周必做**：
+   - 绑定 **Google Search Console（GSC）**（优先选「网域 Domain」通过 DNS TXT 验证），提交 `sitemap.xml` 并手动请求重点页面编入索引；
+   - 安装 **GA4**；开启 **HTTPS**；国内服务器（如阿里云北京）建议套 **Cloudflare CDN** 提速。
+2. **关键词策略**：避开 `generator` 等超大词，主攻 **「功率 + 类型 + 发动机品牌 + 采购词」** 长尾词（如 `100kVA silent diesel generator manufacturer China`、`500kVA Cummins diesel generator price`）。
+3. **页面与内容**：
+   - HTML 源码默认 `<title>`、`<meta description>`、`<h1>` **必须为英文**（切忌默认中文）；
+   - 按功率段/型号拆分独立产品页（如 `/models/wc-100kw.html`），避免全站仅 5 个页面；
+   - 增加选型指南/油耗表/品牌对比英文博客 + YouTube 试车装柜短视频外链。
+4. **快速拿询盘（Google Ads）**：精准/词组匹配 B2B 采购词，务必加否定关键词（`repair / rental / used / manual / free / home depot`），优先投东南亚、非洲、中东、南美等高需求地区，落地页配醒目 WhatsApp 一键询盘按钮。
+
+---
+
+## 三、Google Search Console（GSC）常见报错速修
+
+### 1. `robots.txt` / `sitemap.xml` 写了测试 IP 导致拒收
+- 排查时发现上线初期配置残留 `http://47.94.142.8:8767/sitemap.xml`；
+- **修法**：全部替换为正式 HTTPS 域名 `https://www.dinggangpower.com/...`，再重新提交 Sitemap。
+
+### 2. 商家信息报错：缺 `price` / `shippingDetails` / `hasMerchantReturnPolicy`（在 `offers` 中）
+- **原因**：型号页（如 `models/*.html`）的 JSON-LD 写了 `"@type": "Product"` + `"offers": {}` 却没填价格，Google 把 B2B 询盘站当零售电商强校验。
+- **最佳修法（B2B 询盘报价站）**：直接删除 `Product` JSON-LD 里的 **`"offers": { ... }`** 整块（保留 `name / description / brand / image`），上线后在 GSC 点「验证修复」，1 个红错 + 2 个黄警告会同时清零，不影响自然 SEO。
+
+### 3. 网页索引编制 3 类「未编入索引」处理策略
+| GSC 状态 | 含义 | 处理方式 |
+| :--- | :--- | :--- |
+| **网页会自动重定向** | `http://` 或不带 `www` 301 跳到正式 `https://www.` | **正常现象，无需处理** |
+| **重复网页，用户未选定规范网页** | 缺少 `<link rel="canonical">` 或 `www`/非`www` 未统一跳转 | **优先修**：全站每页 `<head>` 加指向自身正式 URL 的 `canonical` 标签 + Nginx 强制 301 跳转 `https://www.` |
+| **已抓取 - 尚未编入索引** | 新站批量上几十个型号页处于观察期，或模板相似度过高 | 给最主打的 5~10 个型号页补充差异化正文/场景/FAQ，用「网址检查」手动请求索引，其余等 1~3 周自然释放 |
