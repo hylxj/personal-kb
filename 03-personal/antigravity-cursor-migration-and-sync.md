@@ -28,3 +28,6 @@ sources: [85c4b28a-cc2d-4678-86b0-42b1825a8b46, ea2dbac9-72ed-4716-b653-eef23839
 - **对话列表按文件夹分组**：左侧点筛选图标 → `Group by` 改为 **`Repo`** 或 **`Project`**（勿选 `Status`）。
 - **额度查看**：Antigravity 输入 `/quota` 或 `/usage`（Flash 模型消耗远低于 Pro）。
 - **本机代理环境**：FlClash（配置目录 `C:\Users\huangyu\AppData\Roaming\com.follow\clash`，监听 `127.0.0.1:7890`，规则分流）；若终端内网请求异常，检查 IDE 进程继承的 `NO_PROXY` 是否出现异常拼接。
+- **开 FlClash 代理后无法访问公司内网域名（`mom.yimsplus.com` / `dev.yimsplus.com:8100`）**：
+  - 系统代理模式：FlClash → 系统代理「选项」/ 工具→网络 → **绕过域（Bypass Domain）** 添加 `*.yimsplus.com`（及 `lotcom.yna.us` 等内网域名），关闭再重开系统代理即可生效；
+  - 虚拟网卡（TUN）模式：配置 → 覆写规则添加 `DOMAIN-SUFFIX,yimsplus.com,DIRECT`。
