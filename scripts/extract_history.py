@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""
+r"""
 Extract clean user/assistant conversation digests from Antigravity brain/*/transcript.jsonl.
 Supports:
   --incremental : Only extract conversations that are new or updated since D:\personal-kb\.kb_state.json

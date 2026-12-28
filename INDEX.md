@@ -1,6 +1,6 @@
 # 个人知识库总索引（INDEX）
 
-> 自动生成于 `2026-12-28 08:24` · 共收录 **33** 篇知识卡片。
+> 自动生成于 `2026-12-28 08:25` · 共收录 **33** 篇知识卡片。
 > 维护原则：**新增前必先查重；同主题直接更新合并，绝不新建冗余副本。**
 
 ## 公司项目 (`01-company/`) — 20 篇
@@ -42,7 +42,7 @@
 
 | 文档 | 标签 | 摘要 | 更新日期 |
 | :--- | :--- | :--- | :--- |
-| [AI 视频生成（Veo 3 / 图生视频）提示词工程与穿帮修复实战](03-personal/ai-video-generation-prompt-and-artifact-fixes.md) | Veo3 / Gemini / GoogleFlow / AI视频 / PromptEngineering / 穿帮修复 | 总结 Google Veo 3 / 图生视频在商业写实与工业大片中的工具选型、垫图规范、高成功率提示词防穿帮规则，以及零消耗额度的后期手术修补方案。 | 2026-12-25 |
+| [AI 视频生成（Veo 3 / 图生视频）提示词工程与穿帮修复实战](03-personal/ai-video-generation-prompt-and-artifact-fixes.md) | Veo3 / Gemini / GoogleFlow / AI视频 / PromptEngineering / 穿帮修复 | 总结 Google Veo 3 / 图生视频在商业写实与工业大片中的工具选型、垫图规范、高成功率提示词防穿帮规则，以及零消耗额度的后期手术修补方案。 | 2026-12-28 |
 | [AI 视频自媒体多平台起号与四层变现策略（抖音/视频号/小红书）](03-personal/ai-video-self-media-and-promo-studio.md) | ai-video / self-media / 抖音 / 视频号 / 小红书 / monetization | 总结基于自研 AI 视频系统（详见 moneyprinterturbo-promo-studio-architecture.md）在抖音、视频号、小红书的赛道选择、差异化打法与四层变现金字塔。 | 2026-12-25 |
 | [Cursor 到 Antigravity 技能/规则迁移、跨机同步与日常使用备忘](03-personal/antigravity-cursor-migration-and-sync.md) | antigravity / cursor / skills / sync / privacy / proxy | 记录 Cursor 本地与云端技能/规则迁移至 Antigravity 的标准路径、GitHub 私有库跨机同步方案、Google 家庭组隐私隔离结论及常用 UI/额度/代理排查备忘。 | 2026-12-25 |
 | [日常工具排障：浏览器 PDF 预览崩溃、微信视频号规则与 Antigravity 模型选型](03-personal/browser-pdf-and-platform-tips.md) | Chrome / PDF / Adobe Acrobat / 微信视频号 / Antigravity / Gemini 4 | 汇总浏览器本地 PDF 无法预览的修复办法、微信视频号分成与外链限制规律，以及 Antigravity 各旗舰模型选型参考。 | 2026-12-25 |

@@ -3,7 +3,7 @@ title: AI 视频生成（Veo 3 / 图生视频）提示词工程与穿帮修复�
 category: 03-personal
 tags: [Veo3, Gemini, GoogleFlow, AI视频, PromptEngineering, 穿帮修复, 后期精剪]
 summary: 总结 Google Veo 3 / 图生视频在商业写实与工业大片中的工具选型、垫图规范、高成功率提示词防穿帮规则，以及零消耗额度的后期手术修补方案。
-updated: 2026-12-25
+updated: 2026-12-28
 sources: [4981a57c-6e9c-4a55-a142-31cda6a6d6c7, 62c90d12-e275-4026-847c-a0333d1b990b]
 ---
 
@@ -30,7 +30,8 @@ sources: [4981a57c-6e9c-4a55-a142-31cda6a6d6c7, 62c90d12-e275-4026-847c-a0333d1b
 | **关门后冒黑烟 / 末尾乱加戏** | 时长过长 + 写了 `exhaust / heat shimmer` | 动作 6s 内只生成 **8 秒**；删 `exhaust` 词；加 `Clean clear sky the ENTIRE time. Strictly NO smoke, NO black exhaust, NO white vapor` |
 | **前景道具拉远倒塌/融化** | 物体孤立摆中央 | 写明固定在钢柱/拖车架侧面，让镜头直接向前飞越使其自然划出画底 |
 | **航拍末尾凭空刷出假人** | 要求工人转身竖大拇指 | 航拍不强加摆拍；写 `Every worker stays focused on work — NO one looks at the camera, NO posing, NO people appearing out of nowhere` |
-| **断电不够震撼 / 像微缩模型** | 写黄昏导致天仍亮 | 断电必写 `pitch-black midnight sky`；拉开三段尺度（低机位仰拍 → 穿门推入 → 低空航拍） |
+| **断电不够震撼 / 像微缩模型 / 窗户仍亮灯** | 写黄昏导致天仍亮；模型对否定词 `no lights` 不敏感 | 断电必写 `pitch-black midnight sky`；**用正向物理状态替代否定句**（写 `every window snaps into solid pitch-black dark glass, string lights turn completely dead and black`）；拉开三段尺度（仰拍 → 穿门推入 → 航拍） |
+| **大物体进场时原主体突然消失/偷偷跳切** | 原主体堵在 9:16 画面正中，新物体（如直升机）没空间降落导致模型偷切机位 | 明确写死 **EXACT SPATIAL LAYOUT**（如主体固定 `LEFT THIRD`，留空 `CENTER & RIGHT` 给进场物体）+ **`SINGLE CONTINUOUS UNBROKEN TAKE, ZERO scene cuts`** |
 | **出现老式拉闸打火花** | 未约束自动化交互 | 明确 `NO human hands, NO manual switches, NO sparks, completely unattended automatic operation` |
 
 ## 4. 零额度后期“手术级”去穿帮技巧
