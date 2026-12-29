@@ -1,16 +1,31 @@
 ---
 title: 服务器宕机应急——品质/设备点检离线 Excel 共享盘双向同步架构
 category: 01-company
-tags: [yims, disaster-recovery, excel, smb, docker, python]
-summary: 记录将现场点检与 YIMs+ 服务器物理解耦的应急方案：基于 192.168.0.85 共享盘 + 147:18585 Python Docker 服务实现防呆模板自动生成、宕机离线填报、恢复后 Dry-Run 预检 + 逐文件事务入库 + 原生 BPM 推送。
-updated: 2026-12-25
+tags: [yims, disaster-recovery, excel, smb, docker, python, spot-check, quality-record]
+summary: 记录将现场点检与 YIMs+ 服务器物理解耦的应急方案：基于 192.168.0.85 共享盘 + 146/147 Python Docker 服务实现防呆模板自动生成、简化命名离线填报、恢复后 Dry-Run 预检 + 逐文件事务入库 + 原生 BPM 推送。
+updated: 2026-12-29
 sources: [b379e41e-fc60-41e6-a28a-35f7086c9280]
 ---
 
-## 三角色解耦架构
+## 1. 部署拓扑与连接信息
 
-- **源码与容器**：归档于 `D:\工作项目\tools`（`services/emergency_excel_sync/`），容器 `yims-emergency-excel-sync` 运行于 `192.168.0.147:18585`。
-- **平时增量备模（每日 02:00）**：Python 读 147 主数据算 MD5 对比 `_yims_template_manifest.json`，仅变更项重生成 `[模板]*.xlsx` 经纯用户态 SMB3（445 端口）写入 `\\192.168.0.85\制造部\YIMs网络应急电子版记录\部门\产线\机种\品质点检|设备点检\`。
-- **三道防呆设计**：工作表保护（锁表头/标准，仅白格可填 + 下拉 + 超差标红）、深度隐藏页 `_yims_meta`（`veryHidden`，存数据库主键实现 100% 精确回填）、取消只读属性简化命名。
-- **恢复后可控回传**：YIMs+「应急点检同步管理」先「扫描预检」（Dry-Run 校验格式 + SHA-256/业务主键防重 + 预判 OK/NG），再「执行同步入库」：逐文件独立事务写品质 3 表/设备 2 表 + `yims_emergency_excel_sync_log`，成功移 `_已同步归档/YYYY-MM/`，失败移 `_同步失败待修正/` 附 `.error.txt`。
-- **接回原生 BPM**：YIMs+ 脚本调 `ctx.pub.publish('yims_topic_flow_state_change', ...)` 推线长/品担待办，NG 记 `result='2'` 并高亮。
+- **源码与文档**：归档于 `D:\工作项目\tools`（`services/emergency_excel_sync/`，已同步内网 140 仓库）。
+- **Docker 服务**：容器 `yims-emergency-excel-sync`，同时部署在 `192.168.0.146`（测试）与 `192.168.0.147:18585`（生产）。
+- **共享文件夹（纯用户态 SMB3 / 445 端口）**：`\\192.168.0.85\制造部\YIMs网络应急电子版记录\`，账号 `zhizaobu` / 密码 `zzb@xrc234`。
+- **目录层级**：`部门\产线\机种\品质点检|设备点检\`，模板仅生成确有点检项目的首/中/末件文件，模板内按夹具全量展开行。
+
+## 2. 模板生成与现场离线填报防呆规范
+
+- **每日增量更新（凌晨 02:00）**：Python 读主数据算 MD5 对比 `_yims_template_manifest.json`，仅变更项重生成 `[模板]*.xlsx`，避免白天全量刷新拖垮线上数据库。
+- **防呆与零阻力设计**：
+  - 工作表保护：锁表头与标准区，仅白色实测格可填 + 下拉选项 + 超差自动标红；
+  - 深度隐藏页 `_yims_meta`（`veryHidden`）：存数据库主键 ID，实现回传 100% 精确回填；
+  - **取消文件只读属性、去掉模板内冗余大段说明**：方便现场直接复制模板改名即填；
+  - **简化命名规则**：品质点检为 `日期 + 工程 + 首/中/末件`；设备点检为 `日期 + 设备编号`。
+
+## 3. 服务恢复后可控回传与原生 BPM 接入
+
+- **两步手动触发**（YIMs+ 菜单「应急点检同步管理」）：
+  1. **扫描预检（Dry-Run）**：扫描共享盘填报文件，校验格式、计算 SHA-256 与业务主键防重、预判 OK/NG 并在报告中高亮 NG 提醒人工跟进；
+  2. **执行同步入库**：逐文件独立事务写入品质 3 表 / 设备 2 表 + `yims_emergency_excel_sync_log`；成功文件移至 `_已同步归档/YYYY-MM/`，失败文件移至 `_同步失败待修正/` 并附 `.error.txt`。
+- **接回原生审批流**：YIMs+ 脚本调用 `ctx.pub.publish('yims_topic_flow_state_change', ...)` 推送线长/品担确认待办；NG 实测落库标记 `result = '2'` 并高亮。

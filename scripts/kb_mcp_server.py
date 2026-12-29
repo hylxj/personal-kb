@@ -61,7 +61,7 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "path": {"type": "string", "description": "Relative path e.g. 03-personal/keyence-sr-g100-pairing.md"},
+                "path": {"type": "string", "description": "Relative path e.g. 01-company/keyence-sr-g100-scanner-pairing.md"},
                 "title": {"type": "string", "description": "Concise document title"},
                 "category": {
                     "type": "string",
@@ -124,6 +124,10 @@ def handle_tool(name: str, args: dict):
 
 
 def main():
+    if hasattr(sys.stdin, "reconfigure"):
+        sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     for raw_line in sys.stdin:
         line = raw_line.strip()
         if not line:

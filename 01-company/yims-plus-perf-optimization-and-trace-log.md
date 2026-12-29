@@ -3,7 +3,7 @@ title: YIMs+（146/147）慢查询索引治理、点检性能埋点、平板排�
 category: 01-company
 tags: [yims-plus, mysql-index, performance, observability, spot-check, quality-record, storage-audit, die-casting]
 summary: 全面记录 146/147 生产库严重卡顿治理（千兆网卡满载、错误日志轮询、11 个在线索引、点检脚本去 N+1/加缓存）、端到端性能埋点与平板实测排行、以及 147 磁盘与 MySQL 大表存储审计。
-updated: 2026-12-25
+updated: 2026-12-29
 sources: [fdf74319-02da-420a-b8b0-e648929a61bc, b379e41e-fc60-41e6-a28a-35f7086c9280, bae90bc6-564c-4212-b49b-15de3ba18d53]
 ---
 
@@ -35,7 +35,9 @@ sources: [fdf74319-02da-420a-b8b0-e648929a61bc, b379e41e-fc60-41e6-a28a-35f7086c
 
 - 拆出 `db_ms` vs `ui_ms` + 同分钟跨人对照定责；字典 `perf_trace_config` 动态控开关与阈值（`slow_ms=1500` / `hang_ms=15000`）；通用内聚函数 `createQualityPerfTracer`（`2138000000000004052`）；含 **15 秒卡死哨兵（Watchdog）** 与 `PostSubmit_BPM` 盲区耗时记录；MySQL Event `evt_cleanup_yims_perf_trace_log` 每日 03:30 清理 14 天前。
 - **现场实测结论**：卡慢 90%~100% 在 `db_ms`；极端卡死（最高 142.6s）= 老平板/局部工位弱网 × 20~30 次串行请求放大。
-- **全厂 Android 平板排行**：最快 **Redmi Pad 2 Pro (`25099RP13C`, Android 16)** / **Redmi Pad Pro (`2405CRPFDC`)**（`ui=89~112ms`，0 卡死）；重灾区 **安卓 11 老平板 `KR511 / YA22X`**（占全厂 100% 卡死与 71% ≥5s 卡顿）。
+- **全厂 Android 平板排行与 12-28 压铸红米新平板实测**：
+  - 最快 **Redmi Pad 2 Pro (`25099RP13C`, Android 16)** / **Redmi Pad Pro (`2405CRPFDC`)**（`ui=89~112ms`，0 卡死）；压铸线 12-28 实装新红米平板实测交互与打开/提交效率明显提升且无卡顿，已按压铸产线埋点卡顿频次分级输出更换优先级清单（`Desktop/压铸点检平板性能评估与更换优先级方案_20261228.md`）；
+  - 重灾区为 **安卓 11 老平板 `KR511 / YA22X`**（占全厂 100% 卡死与 71% ≥5s 卡顿，列为 P0 优先更换对象）。
 - **发版坑**：146→147 发版工具不同步物理二级索引与 MySQL Event，需在 147 手工补跑。
 
 ## 3. 147 服务器磁盘与 MySQL 大表存储审计（2026-12-24 基线）

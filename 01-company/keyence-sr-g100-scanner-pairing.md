@@ -1,9 +1,9 @@
 ---
 title: 基恩士 KEYENCE SR-G100 无线扫码枪断连排查与重新配对 SOP
-category: 03-personal
-tags: [基恩士, KEYENCE, SR-G100, SR-UB1, 扫码枪, 硬件排查, SOP]
-summary: 记录基恩士 SR-G100 + SR-UB1 无线扫码枪现场扫不出字的完整排查步骤、指示灯前后对比及标准重新配对流程。
-updated: 2026-12-25
+category: 01-company
+tags: [基恩士, KEYENCE, SR-G100, SR-UB1, 扫码枪, 车间硬件, SOP]
+summary: 记录公司车间产线基恩士 SR-G100 + SR-UB1 无线扫码枪现场扫不出字的完整排查步骤、指示灯前后对比及标准重新配对流程。
+updated: 2026-12-29
 sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
 ---
 

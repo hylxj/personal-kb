@@ -2,9 +2,9 @@
 title: AI 视频自媒体多平台起号与四层变现策略（抖音/视频号/小红书）
 category: 03-personal
 tags: [ai-video, self-media, 抖音, 视频号, 小红书, monetization]
-summary: 总结基于自研 AI 视频系统（详见 moneyprinterturbo-promo-studio-architecture.md）在抖音、视频号、小红书的赛道选择、差异化打法与四层变现金字塔。
-updated: 2026-12-25
-sources: [bd0e8abd-8c1b-4e2e-b6a5-2eab8f888dc5]
+summary: 总结基于自研 AI 视频系统（详见 moneyprinterturbo-promo-studio-architecture.md）在抖音、视频号、小红书的赛道选择、差异化打法、微信视频号分成与采集规则，以及四层变现金字塔。
+updated: 2026-12-29
+sources: [bd0e8abd-8c1b-4e2e-b6a5-2eab8f888dc5, 8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
 ---
 
 > 注：自研视频生成系统 `Promo Studio` 的架构、HyperFrames 网页版式与服务器部署详见 [moneyprinterturbo-promo-studio-architecture.md](moneyprinterturbo-promo-studio-architecture.md)。
@@ -27,3 +27,11 @@ sources: [bd0e8abd-8c1b-4e2e-b6a5-2eab8f888dc5]
 
 1. **播放分成**（视频号分成计划等，覆盖 API/算力成本）→ **商单广告**（蒲公英/星图/互选）→ **橱窗带货 / 高毛利虚拟资料**（PDF/提示词包）→ **终极杀手锏：把自媒体当系统样板间，卖 B 端定制代运营、SaaS 授权或起号 SOP 陪跑**。
 2. **启动节奏**：选 1 个核心赛道连产 15–20 条高质视频同步三平台，盯 5 秒完播率与转发率，采用「明线内容号跑现金流 + 暗线个人技术号引流种子付费用户」双轨并进。
+
+## 4. 微信视频号收益与视频获取规律
+
+- **100 万播放是否有收入**：默认 **0 元**；必须先开通 **创作者分成计划**（基础门槛约 100 有效粉丝 + 原创无违规），开通前已产生的播放量不补发。
+- **分成计费逻辑**：并非按总播放量算钱，而是按 **评论区广告的曝光与点击** 分成；100 万播放普通收益约 ¥300~¥2,000，评论区互动极高可达 ¥2,000~¥5,000+，没人点开评论区则仅几十元。
+- **外链与下载限制**：
+  - `weixin.qq.com/sph/...` 外链在外部浏览器只返回引导壳页，必须在手机/电脑微信内打开；
+  - 常规爬虫无法直接下载视频号（封闭私有协议 + 视频流加密 + 高封号风险），拆解学习建议电脑微信打开后按 `Alt + A` 直接录屏。

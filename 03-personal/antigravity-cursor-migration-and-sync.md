@@ -1,10 +1,10 @@
 ---
 title: Cursor 到 Antigravity 技能/规则迁移、跨机同步与日常使用备忘
 category: 03-personal
-tags: [antigravity, cursor, skills, sync, privacy, proxy, workflow]
-summary: 记录 Cursor 本地与云端技能/规则迁移至 Antigravity 的标准路径、GitHub 私有库跨机同步方案、Google 家庭组隐私隔离结论及常用 UI/额度/代理排查备忘。
-updated: 2026-12-25
-sources: [85c4b28a-cc2d-4678-86b0-42b1825a8b46, ea2dbac9-72ed-4716-b653-eef238392bfc, bd0e8abd-8c1b-4e2e-b6a5-2eab8f888dc5]
+tags: [antigravity, cursor, skills, sync, privacy, proxy, workflow, models]
+summary: 记录 Cursor 本地与云端技能/规则迁移至 Antigravity 的标准路径、GitHub 私有库跨机同步方案、Google 家庭组隐私隔离结论、Antigravity 模型选型速查及常用 UI/额度/代理排查备忘。
+updated: 2026-12-29
+sources: [85c4b28a-cc2d-4678-86b0-42b1825a8b46, ea2dbac9-72ed-4716-b653-eef238392bfc, bd0e8abd-8c1b-4e2e-b6a5-2eab8f888dc5, 8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
 ---
 
 ## 1. Cursor → Antigravity 迁移路径与规范转换
@@ -31,3 +31,14 @@ sources: [85c4b28a-cc2d-4678-86b0-42b1825a8b46, ea2dbac9-72ed-4716-b653-eef23839
 - **开 FlClash 代理后无法访问公司内网域名（`mom.yimsplus.com` / `dev.yimsplus.com:8100`）**：
   - 系统代理模式：FlClash → 系统代理「选项」/ 工具→网络 → **绕过域（Bypass Domain）** 添加 `*.yimsplus.com`（及 `lotcom.yna.us` 等内网域名），关闭再重开系统代理即可生效；
   - 虚拟网卡（TUN）模式：配置 → 覆写规则添加 `DOMAIN-SUFFIX,yimsplus.com,DIRECT`。
+
+## 4. Antigravity 模型选型速查
+
+| 模型 | 定位 | 适用场景 |
+| :--- | :--- | :--- |
+| **Gemini 4 Carbon** | 重型深度推理旗舰 | 超难跨仓库架构重构、深度疑难排查、严密逻辑推理（最深但较慢） |
+| **Gemini 4 Neon** | 全能工程旗舰 | 仓库级代码、复杂 Agent、百万上下文、前端 UI 设计（实力与速度最佳平衡） |
+| **Gemini 4 Hydrogen** | 极速日常主力 | 日常问答、常规代码/小 Bug、快速迭代（最快最省额度） |
+| **Orchestrator (Neon High)** | 编排协作模式 | 多步复杂大任务：强模型规划把关 + 轻模型执行，兼顾质量与速度 |
+| **Claude Opus 5.5** | Anthropic 旗舰 | 严谨代码重构、长链路自主编程、高密度文档分析 |
+| **Claude Sonnet 5.5** | Anthropic 日常主力 | 日常开发、修 Bug、结构化文档 |

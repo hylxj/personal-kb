@@ -104,6 +104,37 @@ def cjk_tokenize(text: str) -> str:
     return " ".join(tokens)
 
 
+def cjk_query_terms(query: str, include_unigrams: bool = False):
+    """Build precision query tokens: prefer CJK bigrams for >=2-char Chinese words to avoid single-char noise."""
+    if not query:
+        return []
+    terms = []
+    seen = set()
+    for part in re.findall(r"[A-Za-z0-9_.\-]+|[\u4e00-\u9fff]+", query):
+        if re.match(r"^[\u4e00-\u9fff]+$", part):
+            if len(part) == 1:
+                if part not in seen:
+                    seen.add(part)
+                    terms.append(part)
+            else:
+                for i in range(len(part) - 1):
+                    bg = part[i : i + 2]
+                    if bg not in seen:
+                        seen.add(bg)
+                        terms.append(bg)
+                if include_unigrams:
+                    for ch in part:
+                        if ch not in seen:
+                            seen.add(ch)
+                            terms.append(ch)
+        else:
+            w = part.lower()
+            if w not in seen:
+                seen.add(w)
+                terms.append(w)
+    return terms
+
+
 def iter_kb_docs():
     docs = []
     for cat in CATEGORIES:
@@ -234,8 +265,7 @@ def search_kb(query: str, category: str = "", limit: int = 8):
     conn.row_factory = sqlite3.Row
     cur = conn.cursor()
 
-    q_tok = cjk_tokenize(query)
-    terms = [t for t in q_tok.split() if len(t) >= 1]
+    terms = cjk_query_terms(query, include_unigrams=False)
     if not terms:
         sql = "SELECT path, title, category, tags, summary, updated FROM docs"
         params = []
@@ -248,35 +278,60 @@ def search_kb(query: str, category: str = "", limit: int = 8):
         conn.close()
         return rows
 
-    # Build OR query across tokenized terms, prioritize title/tags via bm25 weights
-    fts_expr = " OR ".join(f'"{t.replace(chr(34), "")}"' for t in terms[:20])
-    sql = """
-        SELECT d.path, d.title, d.category, d.tags, d.summary, d.updated,
-               bm25(docs_fts, 0.0, 10.0, 6.0, 4.0, 1.0) AS score
-        FROM docs_fts f
-        JOIN docs d ON d.path = f.path
-        WHERE docs_fts MATCH ?
-    """
-    params = [fts_expr]
-    if category:
-        sql += " AND d.category = ?"
-        params.append(category)
-    sql += " ORDER BY score ASC LIMIT ?"
-    params.append(limit)
+    def run_fts(term_list):
+        expr = " OR ".join(f'"{t.replace(chr(34), "")}"' for t in term_list[:20])
+        sql = """
+            SELECT d.path, d.title, d.category, d.tags, d.summary, d.updated,
+                   bm25(docs_fts, 0.0, 10.0, 6.0, 4.0, 1.0) AS score
+            FROM docs_fts f
+            JOIN docs d ON d.path = f.path
+            WHERE docs_fts MATCH ?
+        """
+        params = [expr]
+        if category:
+            sql += " AND d.category = ?"
+            params.append(category)
+        sql += " ORDER BY score ASC LIMIT ?"
+        params.append(limit)
+        return [dict(r) for r in cur.execute(sql, params).fetchall()]
 
     rows = []
     try:
-        rows = [dict(r) for r in cur.execute(sql, params).fetchall()]
+        rows = run_fts(terms)
+        if not rows:
+            # Fallback 1: exact LIKE substring match
+            like = f"%{query.strip()}%"
+            sql_fb = """
+                SELECT path, title, category, tags, summary, updated, 0.0 AS score
+                FROM docs
+                WHERE (title LIKE ? OR tags LIKE ? OR summary LIKE ? OR body LIKE ?)
+            """
+            fb_params = [like, like, like, like]
+            if category:
+                sql_fb += " AND category = ?"
+                fb_params.append(category)
+            sql_fb += " LIMIT ?"
+            fb_params.append(limit)
+            rows = [dict(r) for r in cur.execute(sql_fb, fb_params).fetchall()]
+        if not rows:
+            # Fallback 2: broader unigram FTS
+            broad = cjk_query_terms(query, include_unigrams=True)
+            if broad and broad != terms:
+                rows = run_fts(broad)
     except sqlite3.OperationalError:
-        # Fallback LIKE search
-        like = f"%{query}%"
+        like = f"%{query.strip()}%"
         sql_fb = """
             SELECT path, title, category, tags, summary, updated, 0.0 AS score
             FROM docs
-            WHERE title LIKE ? OR tags LIKE ? OR summary LIKE ? OR body LIKE ?
-            LIMIT ?
+            WHERE (title LIKE ? OR tags LIKE ? OR summary LIKE ? OR body LIKE ?)
         """
-        rows = [dict(r) for r in cur.execute(sql_fb, (like, like, like, like, limit)).fetchall()]
+        fb_params = [like, like, like, like]
+        if category:
+            sql_fb += " AND category = ?"
+            fb_params.append(category)
+        sql_fb += " LIMIT ?"
+        fb_params.append(limit)
+        rows = [dict(r) for r in cur.execute(sql_fb, fb_params).fetchall()]
     conn.close()
     return rows
 
@@ -361,6 +416,10 @@ def upsert_doc(rel_path: str, title: str, category: str, tags: list, summary: st
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Personal KB Manager")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
