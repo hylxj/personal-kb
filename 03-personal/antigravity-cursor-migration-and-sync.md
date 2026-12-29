@@ -31,6 +31,8 @@ sources: [85c4b28a-cc2d-4678-86b0-42b1825a8b46, ea2dbac9-72ed-4716-b653-eef23839
 - **开 FlClash 代理后无法访问公司内网域名（`mom.yimsplus.com` / `dev.yimsplus.com:8100`）**：
   - 系统代理模式：FlClash → 系统代理「选项」/ 工具→网络 → **绕过域（Bypass Domain）** 添加 `*.yimsplus.com`（及 `lotcom.yna.us` 等内网域名），关闭再重开系统代理即可生效；
   - 虚拟网卡（TUN）模式：配置 → 覆写规则添加 `DOMAIN-SUFFIX,yimsplus.com,DIRECT`。
+- **内置浏览器本地文件上传硬性确认**：Antigravity 浏览器模块向外部网页上传本地文件属于防数据泄露硬护栏，**即使开 Turbo 模式也必须人工逐次点 `Yes, allow this time` 无法永久授权**；生图/改图可直接对话调内置 Nano Banana 或批量走 Gemini API 绕开。
+- **本地 `.md` / 个人知识库免费阅读编辑器**：全库检索浏览首选 **Obsidian**（直接将 `D:\personal-kb` 作为本地仓库打开）；双击单个 `.md` 所见即所得编辑选 **MarkText**（`winget install MarkText.MarkText`，Typora 免费开源平替，Windows 右键「打开方式 → 始终」绑定）。
 
 ## 4. Antigravity 模型选型速查
 

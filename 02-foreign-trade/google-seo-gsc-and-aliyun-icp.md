@@ -3,8 +3,8 @@ title: 外贸独立站 Google SEO / GSC 排障与阿里云域名备案规则
 category: 02-foreign-trade
 tags: [Google SEO, GSC, 独立站, dinggangpower, 阿里云备案, 结构化数据]
 summary: 总结外贸独立站（dinggangpower.com）Google 收录提速、GSC 常见报错（Sitemap 裸 IP、Merchant offers、canonical 重复页）修复及阿里云个人/企业备案与海外免备案规则。
-updated: 2026-12-25
-sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
+updated: 2026-12-29
+sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84, 62c90d12-e275-4026-847c-a0333d1b990b]
 ---
 
 ## 一、阿里云域名备案与海外免备案规则
@@ -22,7 +22,10 @@ sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
 1. **新站第 1 周必做**：
    - 绑定 **Google Search Console（GSC）**（优先选「网域 Domain」通过 DNS TXT 验证），提交 `sitemap.xml` 并手动请求重点页面编入索引；
    - 安装 **GA4**；开启 **HTTPS**；国内服务器（如阿里云北京）建议套 **Cloudflare CDN** 提速。
-2. **关键词策略**：避开 `generator` 等超大词，主攻 **「功率 + 类型 + 发动机品牌 + 采购词」** 长尾词（如 `100kVA silent diesel generator manufacturer China`、`500kVA Cummins diesel generator price`）。
+2. **关键词与实测爬坡策略（GSC 实战结论）**：
+   - **优先按 `kVA` 与英式 `catalogue` 优化**：GSC 实测非洲/东南亚/英联邦买家近 70% 为办公室桌面端采购，真实高频搜索词为 `50 kva standby generator`、`cummins 200 kva`、`cummins 100 kva` 及英式 **`diesel generator catalogue`** / `diesel generator size chart`（非美式 `catalog`）。型号页 `<title>` 应将「品牌 + `kVA`」前置，列表页兼顾 `Catalogue & Size Chart`。
+   - **带真实工厂数据表的指南页排名最快**：`fuel-consumption-chart.html` 上线 6 天即冲进第 48 名（远快于大词）；应持续补充《静音箱/防雨罩/拖车尺寸重量与装柜对照表》《康明斯 50/100/200kVA 对比选型指南》等全网独份硬数据页。
+   - **新站前 1 个月忌大改 URL**：先借展示爬坡积累权重（第 5~8 页冒泡 → 3~6 周爬前 3 页）；新增指南后用 GSC「网址检查 → 请求编入索引」加速收录。
 3. **页面与内容**：
    - HTML 源码默认 `<title>`、`<meta description>`、`<h1>` **必须为英文**（切忌默认中文）；
    - 按功率段/型号拆分独立产品页（如 `/models/wc-100kw.html`），避免全站仅 5 个页面；
@@ -44,7 +47,9 @@ sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
 ### 3. 网页索引编制 3 类「未编入索引」处理策略
 | GSC 状态 | 含义 | 处理方式 |
 | :--- | :--- | :--- |
-| **网页会自动重定向** | `http://` 或不带 `www` 301 跳到正式 `https://www.` | **正常现象，无需处理** |
-| **备用网页（有适当的规范标记）** | 抓到带 `?lang=...` 等参数/备用 URL，且已正确识别 `<link rel="canonical">` 指向主页面 | **正常好现象，无需处理**（顺眼核对列表里没有正规型号页误指首页即可） |
+| **网页会自动重定向** | `http://` 或不带 `www` 301 跳到正式 `https://www.` | **正常现象，无需处理（勿点验证浪费配额）** |
+| **备用网页（有适当的规范标记）** | 抓到带 `?lang=...` 等参数/备用 URL，且已正确识别 `<link rel="canonical">` 指向主页面 | **正常好现象，无需处理（勿点验证浪费配额）**（仅核对列表里无正规型号页误指首页即可） |
 | **重复网页，用户未选定规范网页** | 缺少 `<link rel="canonical">` 或 `www`/非`www` 未统一跳转 | **优先修**：全站每页 `<head>` 加指向自身正式 URL 的 `canonical` 标签 + Nginx 强制 301 跳转 `https://www.` |
 | **已抓取 - 尚未编入索引** | 新站批量上几十个型号页处于观察期，或模板相似度过高 | 给最主打的 5~10 个型号页补充差异化正文/场景/FAQ，用「网址检查」手动请求索引，其余等 1~3 周自然释放 |
+
+> **偶发无关词（如 `site:某陌生域名`）**：若搜索报告中偶现与自身服务器/DNS 无关的第三方域名查询，属外部采集或历史关联噪点，直接忽略即可。

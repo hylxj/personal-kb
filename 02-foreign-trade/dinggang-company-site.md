@@ -3,8 +3,8 @@ title: 鼎钢外贸独立站门户（dinggang_site）架构、多语言逻辑与
 category: 02-foreign-trade
 tags: [foreign-trade, independent-site, nginx, certbot, deployment, dinggang]
 summary: 记录外贸独立站 dinggang_site 的仓库位置、多语言切换优先级、阿里云 8.220.89.60 部署拓扑，以及 HTTPS 证书扩展、自动续期与部署脚本对齐方案。
-updated: 2026-12-25
-sources: [51c28df1-43e1-403a-bad9-8d82ebd28cde]
+updated: 2026-12-29
+sources: [51c28df1-43e1-403a-bad9-8d82ebd28cde, 4981a57c-6e9c-4a55-a142-31cda6a6d6c7]
 ---
 
 ## 1. 项目与部署概览
@@ -33,3 +33,9 @@ sources: [51c28df1-43e1-403a-bad9-8d82ebd28cde]
 2. **裸域与 `www` 双域名 HTTPS**：Let's Encrypt 证书通过 Certbot 同时覆盖 `dinggangpower.com` 与 `www.dinggangpower.com`，HTTP 80 端口均 301 跳转至 HTTPS 443。
 3. **证书自动续期**：已配置 `/etc/cron.d/certbot-renew`，每日 `03:15` 执行 `/usr/bin/certbot renew --quiet --deploy-hook "systemctl reload nginx"`。
 4. **部署脚本与线上对齐**：`deploy_remote.py`（提交 `48a3840`）发布时保留线上 Certbot 管理的 `/etc/nginx/conf.d/dinggangpower.conf`，不再写入旧 `8767` 端口配置。
+
+## 4. 在线选型台与海外 SMTP 中转扩展（2026-12）
+
+- **右下角客服窗「去 AI 化」方案 A**：去掉 `24/7 AI` 标签，改为 **工厂顾问台** 形象（按钮 `Sizing & Quote Desk` / `选型与快速报价` + 白底金边鼎钢 `DG` 厂徽 Logo + 弹窗 `Leo · Factory Sizing Desk` + 绿点 `● Online` + 底部 `Instant Sizing · Formal PI by Export Engineer`），平时不主动提 AI（客户追问时才坦诚并引导人工工程师）。
+- **机型同步与无水印图**：通过 ERP「一键同步到独立站」实时生成公开机型详情页（已含 `PK-25KVA / PK-25KVA-S / PK-60KVA / PK-60KVA-S` 等共 **96 款**公开机型、`122` 个 Sitemap URL），产品图需裁剪去除供应商车间横幅及手机水印（如 `CUM-500KW-v2.jpg`）。
+- **跨服 SMTP 安全中转（`server.py`）**：新增 `/api/internal/smtp-relay`（`X-Site-Secret` 签名校验 + SMTP 白名单），支撑国内 `8.156.40.186` ERP 经 `8.220.89.60` 向 `smtp.gmail.com:465` 发送开发信。

@@ -4,12 +4,13 @@ category: 01-company
 tags: [yims, agno, graalvm, restapi, ai-report, scheduler, cancelled]
 summary: 定位 YIMs+ 后台定时任务调 Agno 的 4 个非鉴权底层 Bug（OkHttp multipart 正则不匹配、RestManager 顶层数组返 null、GraalVM LinkedHashMap 调 JSON.stringify 得 "{}"、/c-session-detail-new 对非流式后台任务 15s 误判僵尸 CANCELLED），确立纯只读 /agno/c-sessions/{sid} 轮询与全厂 8 类 AI 报告闲时错峰调度体系。
 updated: 2026-12-29
-sources: [b379e41e-fc60-41e6-a28a-35f7086c9280]
+sources: [b379e41e-fc60-41e6-a28a-35f7086c9280, d6ad9c28-49f5-40c9-81bf-9e5ac2dce9b1]
 ---
 
 ## 1. Agno 接口与 4 个非鉴权底层 Bug（反编译 jar + agent_engine 源码实锤）
 
 - 接口文档：`http://192.168.0.146:20006/docs`，后端地址读 `yims_config_global_param.code = 'yims_mom_agent_origin'`（生产 `http://mom.yimsplus.com`）。
+- **代码执行器（`code-executor`）异步调用架构**：`lcp_cloud`（`CodeExecutorController → CodeExeManagerImpl → CodeExeFeign`）调用独立微服务 `code-exe-server`（`/code-exe-api/execute`）在 GraalVM JS 沙箱内运行业务脚本，其 `RestManager` 底层采用 **OkHttp 同步阻塞 `.execute()`**（且沙箱内无 `fetch`/`FormData`/`setTimeout`）。因此**不改 Java 底层源码**，在脚本侧通过「`POST background=true, stream=false`（`<1s` 拿受理回执并记 `ai_status='RUNNING'`）+ 独立 5 分钟 MQ `mode='poll'` 轮询 + 前端弹窗按需单条轮询」实现完全异步解耦。
 - **Bug 1 — 后端 POST 用 `'multipart'` 导致 `session_id` 被覆盖**：OkHttp 发 `multipart/form-data` 会在 `Content-Disposition` 后多加 `Content-Length` 行，致 `agent_engine/context/session_middleware.py` 正则匹配失败，生成随机 12 位 `session_id` 覆盖传入 UUID。**解决**：后端 POST 统一改 **`'form'`（`application/x-www-form-urlencoded`）**。
 - **Bug 2 — 后端 GET 调 `/agno/agents/.../runs?session_id=xxx` 返回 `response: null`**：`RestManager.executeRequest()` 硬编码 `JsonUtils.parse(body, Map.class)`，顶层 JSON 数组 `[...]` 反序列化异常被吞并 `return null`。
 - **Bug 3 — GraalVM 中 `JSON.stringify(res.response)` 恒返回 `"{}"`**：`new RestHelper().request()` 返回原生 Java `LinkedHashMap`，必须用 `.get('key')` / 索引 helper（`jGet/jLen/jAt/jStr`）直读字段。
@@ -24,4 +25,8 @@ sources: [b379e41e-fc60-41e6-a28a-35f7086c9280]
 - 纳管 8 张 AI 报告表（稼动率/CT/小时出来高/重点课题/仕损月度汇总/不良仕损清单/生产性总报告/月度直行率），各表均补 `ai_retry_count` 与 `ai_trigger_time`（发版不自动建新增物理列，需同步补物理 DDL 与数据源元数据；轮询 40 分钟超时按 `ai_trigger_time` 算，避免排队期间被误判超时）。
 - **并发与窗口**：配置表 `yims_ai_report_schedule_config` + 审计表 `yims_ai_report_retry_log`；`yims_ai_report_global_max_concurrent = 3`、`monthly_straight_rate.max_concurrent = 3`（275 条直行率按每 5 分钟 3 条 = 36 条/h，可在 `22:00-07:30` 单夜窗口全量消化）；`aiReportIdleDispatcher` 每 5 分钟按优先级（`P10~P40`）以 `mode: 'retry_ai'`（复用 `report_data_json`、不覆人工区）错峰补跑。
 - **列表状态展示（方案 A）**：每日刷新重置 `ai_status = 'PENDING'` 等待夜间重跑时，只要库中已有 `ai_analysis_md` 旧结论，列表/详情页统一展示为「已生成」而非「待生成」，避免白天误导用户以为报告异常。
-- **平台注册坑**：公共函数在 `base_code` 必须 `type = 'function'`、`biz_code = 函数名`；`MasterTableCellValueMap` 必须返回 `{ id, label }`；业务配置表（`yims_ai_report_schedule_config`、`yims_config_global_param`）不随 146→147 代码发版同步，需单独在 147 同步配置。
+- **平台注册与 147 上线同步坑**：
+  - 公共函数在 `base_code` 必须 `type = 'function'`、`biz_code = 函数名`；`MasterTableCellValueMap` 必须返回 `{ id, label }`。
+  - **146→147 漏同步表结构与业务配置**：若未将 `ai_retry_count`、`ai_trigger_time` 写入中间表 `base_data_source_table_column`，发版会漏掉物理列导致 147 报 `Unknown column 'ai_retry_count'`；需补齐 147 物理列（`45_ddl`）并对齐双库 16 条中间表记录（`46_dml`）。
+  - 业务配置表不随发版同步：`147` 上 `yims_ai_report_schedule_config` 为 0 行且缺全局参数 `yims_ai_report_global_max_concurrent` 时，`aiReportIdleDispatcher` 每分钟刷错 `IndexOutOfBoundsException: Index 0 out of bounds for length 0`（需在 147 初始化 `48_dml` 补齐全局并发数与 8 条调度配置）。
+  - **小时出来高生成后页面空白根因**：`yims_production_line_headcount.headcount_json` 为 `{}`（未在「生产线人数管理」填写各产线月度人数，分母缺失导致目标/实际全空）。

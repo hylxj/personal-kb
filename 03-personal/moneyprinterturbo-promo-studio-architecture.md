@@ -3,7 +3,7 @@ title: MoneyPrinterTurbo / Promo Studio 视频生成智能体架构与部署运�
 category: 03-personal
 tags: [MoneyPrinterTurbo, PromoStudio, HyperFrames, HeyGen, MiniMax, SenseVoice, FFmpeg, Nginx, SSH隧道]
 summary: 基于开源 MoneyPrinterTurbo 二次开发的 B2B 视频生成智能体（promo_agent）完整架构、HyperFrames 网页版式、音视频母带、HeyGen 隧道中转、SenseVoice 离线语音录入与低流量服务器部署避坑方案。
-updated: 2026-12-25
+updated: 2026-12-29
 sources: [4981a57c-6e9c-4a55-a142-31cda6a6d6c7, 62c90d12-e275-4026-847c-a0333d1b990b]
 ---
 
@@ -15,6 +15,7 @@ sources: [4981a57c-6e9c-4a55-a142-31cda6a6d6c7, 62c90d12-e275-4026-847c-a0333d1b
 - **双制片引擎**：
   1. **标准产品片引擎**：素材视觉打标 + DeepSeek 写分镜（强事实校验，绝不用 AI 生成产品本体）+ 多套工业视觉皮肤 + 多平台发布包。
   2. **高定品牌大片引擎**（`promo_agent/cinema_film.py`，`/studio/#/cinema`）：固化 5 幕电影结构（痛点断电 → 极简黑金 `5 SECONDS.` 过场 → 机组中控自启 → 复电高潮 → 末尾 ≤20% 极简品牌落版），内置亮度骤降/骤升自动踩点检测与防叠音校验。
+  3. **原生无广告 Reels 工坊**（`promo_agent/native_reels.py`，`#/native-reels`）：纯本地 `ffmpeg` 渲染（0 AI 积分消耗），自动扫描发动机轰鸣音量峰值掐头去尾剪成 `8s/10s/12s/15s`、保留低频加厚引擎原声（`-14 LUFS`），支持白字黑描边 / 白底胶囊 / 0 文字 3 种风格与 6 套工业题材预设，产出「正文+首评置顶+行业群转发」零限流发布三件套。
 - **智能体闭环能力**：
   - **配音实测 → 自动控时**：前置语速校验（`readcheck`：英文 2.6–3.0 词/秒，中文 4.0–4.5 字/秒）；`do_tts` 后若超目标时长，先微调语速（上限 `1.22x`），仍超则回传各镜实测秒数给 DeepSeek 精简重配（最多 2 轮）。
   - **跨任务素材去重记忆**：`storage/library_usage.json` 与 `/var/tmp/used_clips_registry.json` 记账，优先推荐未用素材。
@@ -49,3 +50,8 @@ sources: [4981a57c-6e9c-4a55-a142-31cda6a6d6c7, 62c90d12-e275-4026-847c-a0333d1b
 - **双机统一架构**：国内主服（4C8G，端口 `8771` HTTPS）Nginx `auth_request` 统一 SSO 分流 `/`、`/erp/`、`/studio/`、`/kb/`；海外轻服（2C2G）负责独立站 + HeyGen 隧道出口 + AI 客服限流代理。
 - **月 20GB 省流 4 层方案**：按需分页 + 后端生成 `≤360px` 缩略图（首屏省 **97.8%**）+ `/api/library/preview` 480p 前 25 秒预览缓存（省 **90.5%**）+ 7 天 `immutable` 强缓存。
 - **高频 Bug**：子路径 `/studio` 视频 404 → `setVideoSrc()` 统一走 `apiUrl()`；Grid 缩略图被压扁 → 补 `grid-auto-rows: max-content; align-content: start;`；Linux `/tmp` 满 → 渲染临时目录切到数据盘。
+
+## 6. 本地 RTX 4060 3D/Remotion 引擎与视频自动上云归档规范
+
+- **本地 3D 自动化管线（`D:\Projects\dg-3d-studio\`）**：RTX 4060 (8GB) 运行 Blender 4.2.16（EEVEE Next `0.42~0.67s/帧`），通过 `world_to_camera_view` 逐帧导出 3D 零件屏幕坐标 `anchors.json` 给 **Remotion**（需调用本地 Chrome 防在线拉取内核卡死）叠加空间锁定发光标注线与实时波形曲线，配合 `numpy` 侧链压限音效合成。
+- **视频自动上云留存铁律**（全局规则 `C:\Users\huangyu\.gemini\config\rules\promo-video-server-archive.md`）：本机新下载或新合成的 AI 原片与成片，均需改中文语义名并通过 `D:\Projects\dg-3d-studio\archive_videos_to_server.py` 按 **SHA256 去重**上传至 `8.156.40.186:/opt/promo/storage/library/` 对应分类目录（赋予 `promo:promo` 权限），同步在 `/studio/#/library` 可在线预览调用。

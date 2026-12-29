@@ -1,10 +1,10 @@
 ---
-title: YIMs+（LCP）平台发版机制与 3 类典型隐藏坑避坑手册
+title: YIMs+（LCP）平台发版机制与典型隐藏坑避坑手册
 category: 01-company
-tags: [yims, lcp, release, spreadjs, vue-row-key, ddl]
-summary: 总结 YIMs+ 146→147 发版自动 DDL 机制、MasterTableSource 重复 id 导致 Vue 表格重影及 flow-state Long 反序列化报错、以及 SpreadJS 19.2.1 升级导致整列只读误杀按钮的根因与解法。
-updated: 2026-12-25
-sources: [b379e41e-fc60-41e6-a28a-35f7086c9280]
+tags: [yims, lcp, release, spreadjs, vue-row-key, ddl, mysql8, base_code]
+summary: 总结 YIMs+ 146→147 发版自动 DDL 机制、MasterTableSource 重复 id 与分页返回值坑、SpreadJS 19.2.1 按钮失效、base_code 并发撞号、MySQL 8.0 year_month 保留字及字段超长引发 Vue 假报错的根因与解法。
+updated: 2026-12-29
+sources: [b379e41e-fc60-41e6-a28a-35f7086c9280, fdf74319-02da-420a-b8b0-e648929a61bc, d6ad9c28-49f5-40c9-81bf-9e5ac2dce9b1]
 ---
 
 ## 1. 146→147 发版自动跑物理表 DDL（`Duplicate column name` 坑）
@@ -22,3 +22,18 @@ sources: [b379e41e-fc60-41e6-a28a-35f7086c9280]
 
 - 2026-12-14 现网前端升级至 SpreadJS `19.2.1`，`TextLinkCellType.processMouseUp` 由读单元格样式改为 `sheet.getActualStyle(r,c)`（**向上继承整列样式**）。
 - 若业务列整列设了 `allowEditInCell: false`（如 C 列），位于该列顶部的按钮格（如 `C1`「临时保存」）若未显式设单元格级 `allowEditInCell: true`，点击会在引擎层直接 `return false` 不进 `OnClicked`。**解法**：按钮格单独设 `allowEditInCell: true` 或移至未锁列。
+
+## 4. `base_code` / `base_code_version` 顺序号段并发撞号坑
+
+- 多个需求并行开发 SQL 时若共用相近顺序号段（如 `2138000000000005101~5109`），后执行的 SQL 会直接 `ON DUPLICATE KEY UPDATE` 覆盖前一个模块的模板/脚本（如把 JS 代码写进 `Template` 触发 `Unexpected token '/' ... is not valid JSON`）。
+- **规范**：每项独立功能分配**日期戳独立 ID 段**（格式 `2138YYYYMMDD0000101+`，如 `2138202612280000101`）并在 146/147 双库预先核验 0 占用。
+
+## 5. MySQL 8.0 `year_month` 保留字与 `MasterTableSource` 返回结构坑
+
+- **MySQL 8.0 保留字 `year_month`**：`year_month` 在 MySQL 8.0 中属于间隔保留关键字，SQL 未加反引号 `` `year_month` `` 会直接报 `ExecuteScriptException: SQL syntax near 'year_month'`。新表建字段优先使用 **`biz_month`** 等非保留命名。
+- **`MasterTableSource` 必须返回 `{ data, total }`**（配合 `ctx.db.query(sql, args, page, pageSize)` 原生分页）：返回 `{ total, list }` 会导致页面请求无报错但主表始终显示为空。
+
+## 6. 数据库字段超长截断并发触发 `Javascript-Vue语法异常` 假象
+
+- 当 `OnSubmit` 未做前置长度校验而直接 `INSERT/UPDATE` 超长文本（如 `WorkInstruction.project_name` 为 `varchar(30)` 却填入 82 字），MySQL 抛出 `Data truncation: Data too long for column ...`（`ExecuteScriptException`），同时异常冒泡至前端监控 SDK `runFuncStrWithTransaction` 会再弹一条 **`Javascript-Vue语法异常`**（实为后端 SQL 截断而非前端语法错误）。
+- **改库规范**：执行物理表 `ALTER TABLE ... MODIFY COLUMN` 扩宽字段后，**必须同步事务 `UPDATE base_data_source_table_column SET length = '...' WHERE table_id = ...`**，防止后续在平台数据源页面点保存时把字段改回原窄长度。

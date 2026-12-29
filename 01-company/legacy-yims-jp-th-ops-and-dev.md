@@ -3,7 +3,7 @@ title: 老 YIMS（日本 YIJ/YRJ、泰国 YSC）性能调优、运维排障与�
 category: 01-company
 tags: [legacy-yims, yij, yrj, ysc, mysql8, performance, excel, electric-board]
 summary: 整合老 YIMS（yims_cloud + ytc-web-applications）海外线上 5 大实战主题：YIJ 2.47 亿大表索引治理与僵尸索引清理、泰国 YSC 单核 VM + my.cnf 777 故障、YRJ/YIJ 电力看板导入与区域拆分规则、LuckyExcel 日文注音乱码修复、多 Sheet 导入与 MTBF/点检改造。
-updated: 2026-12-25
+updated: 2026-12-28
 sources: [02fcb1bf-0e97-4529-8dda-9329323e0e93]
 ---
 
@@ -17,7 +17,8 @@ sources: [02fcb1bf-0e97-4529-8dda-9329323e0e93]
   - `RecordFinishMapper.xml` 的 `countListOtherInfo` 改单表查主表 + `EXISTS` 短路，耗时降至 **2.08s**。
   - **黄金窗口一次性在线建索引**：周日 12:00 JST 经 `/home/laojun/ops/run_yij_p0_index.sh` 自动摘 cron + `flock` + 临时调 `innodb_online_alter_log_max_size=1G`（`trap` 恢复 `128M`）+ `innodb_ddl_buffer_size=64M` + 串行 `ALGORITHM=INPLACE, LOCK=NONE`。主表 `idx_process_qa_del_time` 4m20s、子表覆盖索引 `idx_record_child_cover (record_id, inspect_auto_child_id, deleted, inspect_auto_id, value)` 65m40s（净增 ~22 GB），实现 `Using index` 零回表。
   - **前端超时木桶**：3 GB 缓存冷查 `count` 均 27.26s，被 `request.js` 全局 `30s` 掐断，需放宽 `count` 至 `120s`；治本仍需扩宿主机至 32 GB（Buffer Pool 16 GB）。
-  - **僵尸索引清理**：子表 `idx_create_time` (10.34 GB) 和 `idx_inspect_auto_id` (6.64 GB) 0 命中可安全清理（释放 16.98 GB）；**不可删** `idx_record_id` (22.03 GB)。
+  - **僵尸索引清理（2026-12-27 已执行落地）**：周日 `12:00 JST` 一次性 `crontab` 仅耗时 **3 秒**成功删除 `idx_create_time`（1s）和 `idx_inspect_auto_id`（<1s），且自动摘除定时任务并留存结构备份 `/home/laojun/ops/backup/schema_before_drop_20261227.sql`（日志 `/home/laojun/ops/yij_drop_unused_index_20261227.log`）；二级索引总占用由 `52.69 GB` 降至 `35.29 GB`，净释放 `17.47 GB` 表内空闲空间（`DATA_FREE=18.46 GB`）；**不可删** `idx_record_id`（22.76 GB）与新覆盖索引 `idx_record_child_cover`（12.53 GB）。
+  - **内存扩容后 Buffer Pool 待调优**：客户已于 `2026-12-26` 将 `10.101.10.16` 宿主机内存从 `16 GB` 升至 **`32 GB`**（当前空闲 `16 GiB`，Swap 降至 `2.0 MiB`），但 `my.cnf` 仍为 `innodb_buffer_pool_size=3G`；待客户邮件确认后，可用 MySQL 8.0 `SET GLOBAL` 在线热扩至 **`12G`** 并写入 `/etc/mysql/conf.d/my.cnf` 持久化（无需重启，留 7~9 GB 余量给 ES/MQ/OS）。
 
 ## 2. 泰国 YSC（`147.100.0.5` / `147.100.0.8`）CPU 100% & `Too many connections`
 
