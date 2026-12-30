@@ -1,6 +1,6 @@
 # 个人知识库总索引（INDEX）
 
-> 自动生成于 `2026-12-30 16:52` · 共收录 **36** 篇知识卡片。
+> 自动生成于 `2026-12-30 17:15` · 共收录 **37** 篇知识卡片。
 > 维护原则：**新增前必先查重；同主题直接更新合并，绝不新建冗余副本。**
 
 ## 公司项目 (`01-company/`) — 24 篇
@@ -32,10 +32,11 @@
 | [一体机报工与 PDA 联动金蝶 ERP 排障手册（重码、删单吞错、重复下推、大箱票差异）](01-company/yims-report-pad-pda-kingdee-troubleshooting.md) | report / pad-report / pda / kingdee-erp / box-ticket / yims-plus | 汇总一体机 D:\工作项目\report、yims_pda 与金蝶 ERP（192.168.0.158:10005 / 8182）联动的四大高频线上问题：二检重码拦截、删单吞错与反审核死循环、PDA 委外收料超时重复下推、有工序汇报无生产入库大箱票差异。 | 2026-12-25 |
 | [YIMS+ 数据存储全景与 71GB 大表 bpm_execution_log 零侵入列裁剪同步到 StarRocks](01-company/yims-starrocks-bigtable-narrow-sync.md) | yims / starrocks / mysql / data-sync / bpm_execution_log / architecture | 梳理 YIMS+ MySQL/StarRocks/智能体视图 3 层分工全景，并总结 71.3GB bpm_execution_log 不改原表、按主键水位裁剪 4 个大 JSON 列增量同步至 StarRocks（压缩后仅 15MB）的标准架构。 | 2026-12-25 |
 
-## 外贸相关 (`02-foreign-trade/`) — 5 篇
+## 外贸相关 (`02-foreign-trade/`) — 6 篇
 
 | 文档 | 标签 | 摘要 | 更新日期 |
 | :--- | :--- | :--- | :--- |
+| [外贸双向实时同声传译桌面工具（DINGGANG Live Interpreter）架构与跨机使用](02-foreign-trade/live-interpreter-simultaneous-translation.md) | 同声传译 / Gemini Live API / WASAPI / VB-Cable / pyaudiowpatch / 外贸会议 | 记录自研双向实时同声传译桌面工具 live-interpreter 的 GitHub 仓库、WASAPI 扬声器内录 + VB-Cable 虚拟麦音频路由原理、Gemini Live API 双通道配置与家里/公司一键启动方法。 | 2026-12-30 |
 | [工业外贸短视频（Facebook Reels / TikTok / YouTube）自然流打法与长短协同](02-foreign-trade/b2b-social-video-organic-traffic-playbook.md) | FacebookReels / TikTok / YouTubeShorts / 自然流 / 外贸获客 / 钩子设计 | 针对高客单工业品在海外社媒的自然流冷启动排错、0-2 秒强钩子公式、去伪造感实证技巧，以及短 Reels 拉新 + 2 分钟置顶长片承接信任的矩阵打法。 | 2026-12-29 |
 | [鼎钢外贸独立站门户（dinggang_site）架构、多语言逻辑与线上运维加固](02-foreign-trade/dinggang-company-site.md) | foreign-trade / independent-site / nginx / certbot / deployment / dinggang | 记录外贸独立站 dinggang_site 的仓库位置、多语言切换优先级、阿里云 8.220.89.60 部署拓扑，以及 HTTPS 证书扩展、自动续期与部署脚本对齐方案。 | 2026-12-29 |
 | [发电机外贸客户订单与全套单证系统（GenTrade Pro）架构、实战功能与合同风控](02-foreign-trade/generator-trade-web-system.md) | foreign-trade / generator / trade-docs / sales-contract / sqlite / nodejs | 总结成都鼎钢卓越科技发电机外贸系统 GenTrade Pro 的开源选型评估、4C8G 服务器低内存混布架构、P0-P2 全量业务功能及发电机出口合同法务风控要点。 | 2026-12-29 |
