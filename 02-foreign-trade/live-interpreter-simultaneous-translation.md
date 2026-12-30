@@ -29,6 +29,26 @@ sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
    - 浏览器通过 `AudioContext.setSinkId`（及 `<audio>.setSinkId` 兜底）直接输出到本机安装的免费虚拟声卡 **`CABLE Input (VB-Audio Virtual Cable)`**，会议软件麦克风选 **`CABLE Output`**，对面客户直接听到流利英文。
 3. **防回声铁律**：开会务必佩戴耳机；右上角「弹出悬浮字幕窗」（`?overlay=1`）通过 `BroadcastChannel` 零额外连接同步实时双语字幕。
 
+## 2.5 Voxis 级「双向 100% 纯替声模式」（电脑微信 / WhatsApp 电话互不听原声）
+
+若希望达到 **“对面听不到我的中文原声、只听翻译后的英文；我也听不到对面的外语原声、只听翻译后的中文”**（即 Voxis 同款完全替声效果），必须用 **2 根免费虚拟音频线**把通话软件（如电脑微信 `WeChat.exe`）的输入和输出同时与物理声卡隔离：
+
+```text
+【去程：我说中文 → 对面只听英文（0 中文原声）】
+我的真实麦克风 ──► 同传网页第3栏 ──► [虚拟线1: CABLE In] ══► [CABLE Out] ──► 微信的麦克风
+
+【回程：对面说外语 → 我只听中文（0 外语原声）】
+微信的扬声器 ──► [虚拟线2: Hi-Fi Cable In (静音隔离)] ══► [Hi-Fi Cable Out] ──► 同传网页第2栏 ──► 我的真实耳机
+```
+
+- **两根免费虚拟线**：
+  1. 第 1 根（已装）：**VB-CABLE**（`CABLE In` / `CABLE Out`）
+  2. 第 2 根（同官网免费）：**VB-Audio Hi-Fi Cable**（`https://vb-audio.com/Cable/#DownloadASIOBridge` 下载 `HiFiCableAsioBridgeSetup.zip` 管理员安装）
+- **绑定电脑微信声卡（无需微信内置开关）**：在电脑微信拨通语音时，按 `Win + R` 输入 `ms-settings:apps-volume` 打开 Windows **音量合成器**，找到 **微信**：
+  - **输出设备（扬声器）** 改为 **`Hi-Fi Cable Input`**（把对方原声关进虚拟管道，不进自己耳机）；
+  - **输入设备（麦克风）** 改为 **`CABLE Output`**（断开真实麦克风，对方彻底听不到中文原声）。
+- **同传网页一键切换**：刷新 `/live/` 点击顶部绿色按钮 **「🎯 一键设为 Voxis 纯替声模式」** 即可自动勾选中文播报、关闭本人英文回放并匹配双虚拟线。
+
 ## 3. 远程部署排坑记录
 
 1. **阿里云 ECS 装 Python 大包慢**：从公网镜像拉 `numpy`/`cryptography` 等大包易被限速（曾耗时 30 分钟），在阿里云 ECS 上优先指定阿里云内网源 `http://mirrors.cloud.aliyuncs.com/pypi/simple/ --trusted-host mirrors.cloud.aliyuncs.com`。
