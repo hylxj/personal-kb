@@ -3,7 +3,7 @@ title: 发电机外贸客户订单与全套单证系统（GenTrade Pro）架构�
 category: 02-foreign-trade
 tags: [foreign-trade, generator, trade-docs, sales-contract, sqlite, nodejs, deployment]
 summary: 总结成都鼎钢卓越科技发电机外贸系统 GenTrade Pro 的开源选型评估、4C8G 服务器低内存混布架构、P0-P2 全量业务功能及发电机出口合同法务风控要点。
-updated: 2026-12-29
+updated: 2026-12-30
 sources: [14c1e9b0-3306-40a2-8f9d-fd27ffcc071e, 4981a57c-6e9c-4a55-a142-31cda6a6d6c7]
 ---
 
@@ -57,4 +57,6 @@ sources: [14c1e9b0-3306-40a2-8f9d-fd27ffcc071e, 4981a57c-6e9c-4a55-a142-31cda6a6
 - **双通道方案（`server/email_sender.ts` + `email_config` / `email_send_logs` 表）**：
   1. **Gmail 通道（最快落地）**：`dinggang4500@gmail.com` 开启两步验证 + 生成 **16 位应用专用密码**（不用 OAuth 2.0，因个人测试态 OAuth 每 7 天失效），由 ERP 经 `X-Site-Secret` 签名调海外 `8.220.89.60` 的 `/api/internal/smtp-relay`（支持最大 `10MB` 附件）加密直连 Google `465` 端口；发信自动进入 Gmail「已发送」箱、永不过期。
   2. **Resend / Brevo / 企业 SMTP 通道**：国内直连 `Resend API`（免费 3,000 封/月，配 3 条 DNS 即可用 `sales@dinggangpower.com` 提升老外信任度）或 `Brevo API`（300 封/天）及阿里云/腾讯企业邮。
-- **防封与 CRM 联动**：默认上限 `35 封/天` + 最小间隔 `15 秒`、同一收件人 `24 小时内` 重发拦截提醒、支持多选线索邮箱 + 抄送 + 挂 3 个附件（PDF 报价单/画册/Excel），发送成功自动改线索状态为「已发开发信」并写入 CRM 跟进记录。
+- **防封、操作文档与常见报错排查**：默认上限 `35 封/天` + 最小间隔 `15 秒`、同一收件人 `24 小时内` 重发拦截提醒、支持多选线索邮箱 + 抄送 + 挂 3 个附件（PDF 报价单/画册/Excel），发送成功自动改线索状态为「已发开发信」并写入 CRM 跟进记录。完整操作手册见仓库 `docs/外贸邮件直发配置操作说明书.md`（及 3 页矢量 PDF）。
+  - 报错 **`535`**：99% 为误填 Gmail 登录密码而非 16 位应用专用密码（`myaccount.google.com/apppasswords`），或复制遗漏字符；
+  - **搜不到 `apppasswords` 入口**：未开启 Google 两步验证，或刚开启后需退出并重新登录一次 Google 账号刷新。

@@ -1,12 +1,13 @@
 # 个人知识库总索引（INDEX）
 
-> 自动生成于 `2026-12-30 17:15` · 共收录 **37** 篇知识卡片。
+> 自动生成于 `2026-12-30 17:32` · 共收录 **39** 篇知识卡片。
 > 维护原则：**新增前必先查重；同主题直接更新合并，绝不新建冗余副本。**
 
-## 公司项目 (`01-company/`) — 24 篇
+## 公司项目 (`01-company/`) — 25 篇
 
 | 文档 | 标签 | 摘要 | 更新日期 |
 | :--- | :--- | :--- | :--- |
+| [YIMs+ 报修联动变化点「外部流转」跳过节点校验与字段被覆盖排查（repairChangePushState）](01-company/yims-change-point-bpm-validation-pitfalls.md) | yims-plus / change-point / equipment-repair / bpm / validation / repairChangePushState | 定位 YIMs+ 变化点流转到「检技确认（节点5）」时因缺必填项（如「修了/换了什么?」）卡死且无法补填的根因，还原历史归档表追踪覆盖真相，并确立外部流转前置校验与自动兜底修复方案。 | 2026-12-30 |
 | [YIMs+ 能源周期报表全套体系（配置联动 + 7 张报表 + 人工总结 + PPT 投屏改版）](01-company/yims-energy-reports-and-configs.md) | yims-plus / energy-report / spreadjs / starrocks / ai-report / ppt-report | 记录 YIMs+ 周期报告→能源报告模块从 0 到 1 全套架构（Phase 1 能源生产线/期基准/期目标/市政电量/计划产量 4 大前置配置、Phase 2 全厂与分 5 课 7 张能源报表及年度月度总调度）、仪表台账去「占比」+ 1表多线按当日报工产量动态均摊电量，及生产性管理报告与计划书改版。 | 2026-12-30 |
 | [YIMs+ 四大核心指标（稼动率/不良率/直行率/达成率）规则统一与 20 项源码改造（sql/78）](01-company/yims-four-core-kpi-rules-and-alignment.md) | yims-plus / kpi-formula / DailyRateHistoryTask / active-rate / ng-rate / straight-rate | YIMs+ 稼动率/不良率/直行率/达成率四大核心指标对标 2026-12-16 确认版 F 列全量核对与 20 项平台函数/看板改造（sql/78），以及 MySQL 元组 IN 雪花 ID 丢精度等 4 个核心避坑点。 | 2026-12-30 |
 | [YIMs+（LCP）平台发版机制与典型隐藏坑避坑手册](01-company/yims-lcp-release-table-ddl-pitfalls.md) | yims / lcp / release / spreadjs / vue-row-key / ddl | 总结 YIMs+ 146→147 发版自动 DDL 机制、MasterTableSource 重复 id 与分页返回值坑、SpreadJS 19.2.1 按钮失效、base_code 并发撞号、MySQL 8.0 year_month 保留字及字段超长引发 Vue 假报错的根因与解法。 | 2026-12-30 |
@@ -32,14 +33,15 @@
 | [一体机报工与 PDA 联动金蝶 ERP 排障手册（重码、删单吞错、重复下推、大箱票差异）](01-company/yims-report-pad-pda-kingdee-troubleshooting.md) | report / pad-report / pda / kingdee-erp / box-ticket / yims-plus | 汇总一体机 D:\工作项目\report、yims_pda 与金蝶 ERP（192.168.0.158:10005 / 8182）联动的四大高频线上问题：二检重码拦截、删单吞错与反审核死循环、PDA 委外收料超时重复下推、有工序汇报无生产入库大箱票差异。 | 2026-12-25 |
 | [YIMS+ 数据存储全景与 71GB 大表 bpm_execution_log 零侵入列裁剪同步到 StarRocks](01-company/yims-starrocks-bigtable-narrow-sync.md) | yims / starrocks / mysql / data-sync / bpm_execution_log / architecture | 梳理 YIMS+ MySQL/StarRocks/智能体视图 3 层分工全景，并总结 71.3GB bpm_execution_log 不改原表、按主键水位裁剪 4 个大 JSON 列增量同步至 StarRocks（压缩后仅 15MB）的标准架构。 | 2026-12-25 |
 
-## 外贸相关 (`02-foreign-trade/`) — 6 篇
+## 外贸相关 (`02-foreign-trade/`) — 7 篇
 
 | 文档 | 标签 | 摘要 | 更新日期 |
 | :--- | :--- | :--- | :--- |
+| [工业外贸短视频（Facebook Reels / TikTok / YouTube）自然流打法与长短协同](02-foreign-trade/b2b-social-video-organic-traffic-playbook.md) | FacebookReels / TikTok / YouTubeShorts / 自然流 / 外贸获客 / 钩子设计 | 针对高客单工业品在海外社媒的自然流冷启动排错、0-2 秒强钩子公式、去伪造感实证技巧，以及短 Reels 拉新 + 2 分钟置顶长片承接信任的矩阵打法。 | 2026-12-30 |
+| [发电机外贸客户订单与全套单证系统（GenTrade Pro）架构、实战功能与合同风控](02-foreign-trade/generator-trade-web-system.md) | foreign-trade / generator / trade-docs / sales-contract / sqlite / nodejs | 总结成都鼎钢卓越科技发电机外贸系统 GenTrade Pro 的开源选型评估、4C8G 服务器低内存混布架构、P0-P2 全量业务功能及发电机出口合同法务风控要点。 | 2026-12-30 |
+| [发电机外贸赛道 AI 降维打法与加纳（Ghana）市场实战攻略](02-foreign-trade/ghana-and-ai-generator-export-playbook.md) | foreign-trade / generator / ghana / ai-workflow / gsa-coc / dumsor | 总结全球柴油发电机出口趋势与高利润甜点区、基于独立站+单证系统+AI工作流的 5 大降维获客打法，以及西非首站加纳（Ghana）的市场优势、5 大强制清关/技术/收汇硬坑与落地打法。 | 2026-12-30 |
 | [外贸双向实时同声传译桌面工具（DINGGANG Live Interpreter）架构与跨机使用](02-foreign-trade/live-interpreter-simultaneous-translation.md) | 同声传译 / Gemini Live API / WASAPI / VB-Cable / pyaudiowpatch / 外贸会议 | 记录自研双向实时同声传译桌面工具 live-interpreter 的 GitHub 仓库、WASAPI 扬声器内录 + VB-Cable 虚拟麦音频路由原理、Gemini Live API 双通道配置与家里/公司一键启动方法。 | 2026-12-30 |
-| [工业外贸短视频（Facebook Reels / TikTok / YouTube）自然流打法与长短协同](02-foreign-trade/b2b-social-video-organic-traffic-playbook.md) | FacebookReels / TikTok / YouTubeShorts / 自然流 / 外贸获客 / 钩子设计 | 针对高客单工业品在海外社媒的自然流冷启动排错、0-2 秒强钩子公式、去伪造感实证技巧，以及短 Reels 拉新 + 2 分钟置顶长片承接信任的矩阵打法。 | 2026-12-29 |
 | [鼎钢外贸独立站门户（dinggang_site）架构、多语言逻辑与线上运维加固](02-foreign-trade/dinggang-company-site.md) | foreign-trade / independent-site / nginx / certbot / deployment / dinggang | 记录外贸独立站 dinggang_site 的仓库位置、多语言切换优先级、阿里云 8.220.89.60 部署拓扑，以及 HTTPS 证书扩展、自动续期与部署脚本对齐方案。 | 2026-12-29 |
-| [发电机外贸客户订单与全套单证系统（GenTrade Pro）架构、实战功能与合同风控](02-foreign-trade/generator-trade-web-system.md) | foreign-trade / generator / trade-docs / sales-contract / sqlite / nodejs | 总结成都鼎钢卓越科技发电机外贸系统 GenTrade Pro 的开源选型评估、4C8G 服务器低内存混布架构、P0-P2 全量业务功能及发电机出口合同法务风控要点。 | 2026-12-29 |
 | [外贸独立站 Google SEO / GSC 排障与阿里云域名备案规则](02-foreign-trade/google-seo-gsc-and-aliyun-icp.md) | Google SEO / GSC / 独立站 / dinggangpower / 阿里云备案 / 结构化数据 | 总结外贸独立站（dinggangpower.com）Google 收录提速、GSC 常见报错（Sitemap 裸 IP、Merchant offers、canonical 重复页）修复及阿里云个人/企业备案与海外免备案规则。 | 2026-12-29 |
 | [Meta 生态（WhatsApp / Facebook）风控封号排查与多号运营规范](02-foreign-trade/meta-whatsapp-facebook-risk-control.md) | WhatsApp / Facebook / Meta / 封号排查 / 公共主页 / 外贸社媒 | 总结 WhatsApp 解封后邮箱验证消失/安全锁处理、Facebook 导出日志定位封号根因、Meta 设备/IP 定位原理及公共主页多号授权规范。 | 2026-12-25 |
 
@@ -47,7 +49,7 @@
 
 | 文档 | 标签 | 摘要 | 更新日期 |
 | :--- | :--- | :--- | :--- |
-| [AI 视频生成（Veo 3 / 图生视频）提示词工程与穿帮修复实战](03-personal/ai-video-generation-prompt-and-artifact-fixes.md) | Veo3 / Gemini / GoogleFlow / AI视频 / PromptEngineering / 穿帮修复 | 总结 Google Veo 3 / 图生视频在商业写实与工业大片中的工具选型、垫图规范、高成功率提示词防穿帮规则，以及零消耗额度的后期手术修补方案。 | 2026-12-29 |
+| [AI 视频生成（Veo 3 / 图生视频）提示词工程与穿帮修复实战](03-personal/ai-video-generation-prompt-and-artifact-fixes.md) | Veo3 / Gemini / GoogleFlow / AI视频 / PromptEngineering / 穿帮修复 | 总结 Google Veo 3 / 图生视频在商业写实与工业大片中的工具选型、垫图规范、高成功率提示词防穿帮规则，以及零消耗额度的后期手术修补方案。 | 2026-12-30 |
 | [AI 视频自媒体多平台起号与四层变现策略（抖音/视频号/小红书）](03-personal/ai-video-self-media-and-promo-studio.md) | ai-video / self-media / 抖音 / 视频号 / 小红书 / monetization | 总结基于自研 AI 视频系统（详见 moneyprinterturbo-promo-studio-architecture.md）在抖音、视频号、小红书的赛道选择、差异化打法、微信视频号分成与采集规则，以及四层变现金字塔。 | 2026-12-29 |
 | [Cursor 到 Antigravity 技能/规则迁移、跨机同步与日常使用备忘](03-personal/antigravity-cursor-migration-and-sync.md) | antigravity / cursor / skills / sync / privacy / proxy | 记录 Cursor 本地与云端技能/规则迁移至 Antigravity 的标准路径、GitHub 私有库跨机同步方案、Google 家庭组隐私隔离结论、Antigravity 模型选型速查及常用 UI/额度/代理排查备忘。 | 2026-12-29 |
 | [Chrome / Edge 本地 PDF 预览崩溃（Adobe Acrobat 扩展劫持）修复](03-personal/browser-pdf-preview-fix.md) | Chrome / Edge / PDF / Adobe Acrobat / 浏览器排障 | 解决 Chrome / Edge 打开本地大体积 PDF 文件时因 Adobe Acrobat 浏览器扩展劫持导致的灰底哭脸崩溃问题。 | 2026-12-29 |

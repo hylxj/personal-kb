@@ -34,3 +34,16 @@ cd live-interpreter
 # 直接双击 start.bat，在打开的网页填入 GEMINI_API_KEY 保存即可
 ```
 - 若需将英文语音灌入会议软件，安装免费 [VB-Cable](https://vb-audio.com/Cable/)（管理员运行 `VBCABLE_Setup_x64.exe`）并重启一次电脑。
+
+## 4. 阿里云工作台（`8.156.40.186:8771/live/`）云端 Web 版架构方案
+
+为实现家里与业务员电脑**零安装 Python、免开本地代理**，不可直接将本地 `pyaudiowpatch` 声卡代码原封不动搬上云服务器（云机房抓不到用户耳机/麦克风），而应升级为**浏览器采集/播音 + 云端中转 Gemini Live**架构：
+
+- **前端浏览器层（Chrome，依赖 `:8771` 已有 HTTPS）**：
+  - `getUserMedia` 采集本机物理麦克风（我说中文）；
+  - `getDisplayMedia`（勾选「共享系统音频」）抓取电脑端 Zoom / WhatsApp / Teams 播放的老外声音；
+  - `setSinkId` 将翻译合成的英文语音直接定向输出至本机 `VB-Cable` 虚拟麦克风。
+- **云端中转层（`8.156.40.186` `/opt/live-interpreter`）**：
+  - 复用 `:8771` 现有 Nginx `auth_request` 单点登录鉴权后透传 WSS 音频流，`GEMINI_API_KEY` 仅存服务器后台防泄露；
+  - 复用服务器上已有海外 SSH 隧道（`127.0.0.1:10808`）直连 Google Gemini Live API；
+  - 纯异步 WebSocket 转发无本地重模型，常驻内存仅约 **35~45 MB**（`MemoryMax=256M`），并在工作台主页 `D:\Projects\generator-trade-web\portal\index.html` 新增 `/live` 入口卡片。
