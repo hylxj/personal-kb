@@ -67,7 +67,9 @@ sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
 5. **Windows Chromium WebAudio 静音与虚拟麦自测三坑**：
    - 切勿强制 `new AudioContext({ sampleRate: 16000 })` 接 `MediaStreamSource`（与 Windows 声卡原生 48kHz 不一致时易出全 0 静音），且经历 `getDisplayMedia` 弹窗后必须显式 `await audioCtx.resume()` 唤醒，在 JS 里从原生采样率线性降采样至 `16kHz`；
    - `getDisplayMedia` 的视频轨不要立刻 `stop()`（用 `2x2 @ 1fps` 保活至停止同传），否则部分 Chromium 版本会连带掐断系统音频内录；
-   - 当英文语音输出选为 `CABLE Input` 虚拟麦时，声音只进虚拟管道不进本人耳机，前端副播放器（本地监听开关）必须显式绑定物理耳机 `listenOut` 的硬件 `deviceId`（不可用 `'default'`，否则全局接管开启时会灌回 `Hi-Fi Cable Input` 造成同传自激回环）。
+   - 当英文语音输出选为 `CABLE Input` 虚拟麦时，声音只进虚拟管道不进本人耳机，前端副播放器（本地监听开关）必须显式绑定物理耳机 `listenOut` 的硬件 `deviceId`（不可用 `'default'`，否则全局默认切换开启时会灌回 `Hi-Fi Cable Input` 造成同传回环）。
+   - **跨声卡时钟与回声消除（AEC）导致物理麦克风 0% 静音**：当系统默认扬声器切到 `Hi-Fi Cable Input`（默认 44.1kHz）而物理麦为 `Realtek`（48kHz）时，若浏览器用无 `sinkId` 的 `AudioContext` 采集且开启 `echoCancellation: true`，Chromium WebRTC AEC 跨驱动时钟失配会导致物理麦采集电平卡在 0%。解法：优先用 Chromium 原生 `MediaStreamTrackProcessor` 直接从硬件 `MediaStreamTrack` 读取音频帧（完全脱离输出时钟依赖），关闭虚拟路由场景下的 `echoCancellation`，并叠加 `2.2x` 麦克风增益与 `new AudioContext({ sinkId })` 直连目标设备。
+   - **原生音频模型 `(Silence)` 静音坑与 `Hi-Fi Cable` 采样率对齐**：`gemini-2.5-flash-native-audio-*` 提示词中严禁写“请保持沉默”，且需声明“若对方说中文（如通话自测）直接用中文复述传达”，否则自测说中文时模型会输出 `(Silence)` 不发声；同时在 Windows 声音面板中需保持 `Hi-Fi Cable Input` 与 `Hi-Fi Cable Output` 采样率一致（统一为 `48000 Hz`）防止虚拟线爆音断字。
 6. **Windows 10/11 COM 切换默认声卡与 `.bat` 单行长度坑**：
    - 旧版 Vista `IPolicyConfigVista`（`{568b9108-...}`）在 Win10/11 会报 `0x80040154`（未注册类），必须使用 Win10/11 `IPolicyConfig` IID `{F8679F50-850A-41CF-9C72-430F290290C8}` + CLSID `{870AF99C-171D-4F9E-AF0D-E63DF40C2BC9}`，并同时设置 `role = 0 (eConsole), 1 (eMultimedia), 2 (eCommunications)` 才能接管微信/WhatsApp 通话；
    - `SetConsoleCtrlHandler` 捕获窗口点 `X` 关闭事件时运行在系统新建信号线程，回调内必须先调 `CoInitializeEx(IntPtr.Zero, 0)` 初始化 COM 才能成功恢复声卡；
