@@ -2,7 +2,7 @@
 title: 外贸双向实时同声传译系统（DINGGANG Live Interpreter）云端+本地双模架构与运维
 category: 02-foreign-trade
 tags: [同声传译, Gemini Live API, WebAudio, WASAPI, VB-Cable, 8.156.40.186, live-interpreter]
-summary: 记录自研双向实时同声传译系统 live-interpreter 在 8.156.40.186:8771/live/ 统一工作台的云端 WebAudio 部署拓扑、海外 10808 隧道复用、浏览器虚拟麦路由及 Windows 本地双模用法。
+summary: 记录自研双向实时同声传译系统 live-interpreter 在 8.156.40.186:8771/live/ 统一工作台的云端 WebAudio 部署拓扑、Voxis 级 Windows 全局声卡一键接管（免配置微信/WhatsApp）、海外 10808 隧道复用及排坑实录。
 updated: 2026-12-30
 sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
 ---
@@ -29,25 +29,34 @@ sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
    - 浏览器通过 `AudioContext.setSinkId`（及 `<audio>.setSinkId` 兜底）直接输出到本机安装的免费虚拟声卡 **`CABLE Input (VB-Audio Virtual Cable)`**，会议软件麦克风选 **`CABLE Output`**，对面客户直接听到流利英文。
 3. **防回声铁律**：开会务必佩戴耳机；右上角「弹出悬浮字幕窗」（`?overlay=1`）通过 `BroadcastChannel` 零额外连接同步实时双语字幕。
 
-## 2.5 Voxis 级「双向 100% 纯替声模式」（电脑微信 / WhatsApp 电话互不听原声）
+## 2.5 Voxis 级「Windows 全局声卡一键接管」（免配置微信 / WhatsApp，双向 100% 纯替声）
 
-若希望达到 **“对面听不到我的中文原声、只听翻译后的英文；我也听不到对面的外语原声、只听翻译后的中文”**（即 Voxis 同款完全替声效果），必须用 **2 根免费虚拟音频线**把通话软件（如电脑微信 `WeChat.exe`）的输入和输出同时与物理声卡隔离：
+为了实现与商业软件 **Voxis** 完全一致的体验——**无需在电脑微信、WhatsApp Desktop、Teams 等任何第三方软件里改音频设置，对面彻底听不到中文原声（只听英文），自己耳机也彻底听不到对方外语原声（只听中文）**：
+
+### 核心路由原理（全局劫持默认/通信声卡 + 浏览器显式硬件 ID 直连）
+
+微信 PC 版、WhatsApp 桌面版等通讯软件默认跟随 Windows 的 **默认设备（`eConsole=0` / `eMultimedia=1`）与默认通信设备（`eCommunications=2`）**。只需一键把 Windows 这 3 个角色的全局默认输入/输出切到两根虚拟线，同时让 Chrome `/live/` 页面**绕过 `default` / `communications` 引用、直接绑定物理耳机与物理麦克风的真实硬件 `deviceId`**：
 
 ```text
-【去程：我说中文 → 对面只听英文（0 中文原声）】
-我的真实麦克风 ──► 同传网页第3栏 ──► [虚拟线1: CABLE In] ══► [CABLE Out] ──► 微信的麦克风
+【去程：我说中文 → 对面只听英文（0 中文原声，微信/WhatsApp 免设置）】
+我的物理麦克风(显式硬件ID) ──► 同传网页第3栏 ──► [CABLE Input] ══► [Windows 全局默认+通信麦: CABLE Output] ──► 微信 / WhatsApp / Teams
 
-【回程：对面说外语 → 我只听中文（0 外语原声）】
-微信的扬声器 ──► [虚拟线2: Hi-Fi Cable In (静音隔离)] ══► [Hi-Fi Cable Out] ──► 同传网页第2栏 ──► 我的真实耳机
+【回程：对面说外语 → 我只听中文（0 外语原声，微信/WhatsApp 免设置）】
+微信 / WhatsApp / Teams ──► [Windows 全局默认+通信扬声器: Hi-Fi Cable Input] ══► [Hi-Fi Cable Output] ──► 同传网页第2栏 ──► 我的物理耳机(显式 setSinkId)
 ```
 
-- **两根免费虚拟线**：
-  1. 第 1 根（已装）：**VB-CABLE**（`CABLE In` / `CABLE Out`）
-  2. 第 2 根（同官网免费）：**VB-Audio Hi-Fi Cable**（`https://vb-audio.com/Cable/#DownloadASIOBridge` 下载 `HiFiCableAsioBridgeSetup.zip` 管理员安装）
-- **绑定电脑微信声卡（无需微信内置开关）**：在电脑微信拨通语音时，按 `Win + R` 输入 `ms-settings:apps-volume` 打开 Windows **音量合成器**，找到 **微信**：
-  - **输出设备（扬声器）** 改为 **`Hi-Fi Cable Input`**（把对方原声关进虚拟管道，不进自己耳机）；
-  - **输入设备（麦克风）** 改为 **`CABLE Output`**（断开真实麦克风，对方彻底听不到中文原声）。
-- **同传网页一键切换**：刷新 `/live/` 点击顶部绿色按钮 **「🎯 一键设为 Voxis 纯替声模式」** 即可自动勾选中文播报、关闭本人英文回放并匹配双虚拟线。
+### 三步实操（仅首次装一次驱动，日常双击即用）
+
+1. **安装两根免费虚拟音频线（仅首次）**：
+   - 第 1 根：**VB-CABLE**（`https://vb-audio.com/Cable/`，`CABLE Input` / `CABLE Output`，负责去程禁中文原声）
+   - 第 2 根：**VB-Audio Hi-Fi Cable**（`https://vb-audio.com/Cable/#DownloadASIOBridge` 下载 `HiFiCableAsioBridgeSetup.zip` 管理员安装，负责回程禁外语原声）
+2. **通话前双击全局接管开关**：
+   - 在 `https://8.156.40.186:8771/live/` 顶部（或左上角第 0 栏卡片）点击 **「⚡ 下载全局声卡接管开关 (.bat)」**（`Voxis-Global-Audio-Switch.bat`，零第三方依赖，内置 Windows 原生 C# CoreAudio `IPolicyConfig10`）。
+   - 通话前双击运行：自动备份原物理声卡的 3 个角色配置（`%TEMP%\dg_voxis_audio_backup.json`），并将系统全局默认+通信麦克风切到 `CABLE Output`、全局默认+通信扬声器切到 `Hi-Fi Cable Input`。
+   - **挂断即恢复**：通话结束后在黑框按**回车键**、**直接点右上角 `X` 关闭窗口**（C# `SetConsoleCtrlHandler` + `CoInitializeEx` 毫秒级拦截恢复），或**再次双击该 `.bat`**，都会无损恢复原物理扬声器与麦克风。
+3. **网页一键锁定物理硬件并启动**：
+   - 点击 `/live/` 页面 **「🎯 一键锁定 Voxis 模式」**（自动排除 `default`/`communications`/虚拟声卡/立体声混音，精准锁定物理耳机与物理麦克风硬件 `deviceId`，优先选用 `CABLE Input` 2ch 标准虚拟麦） → 点击 **「▶ 启动同声传译」**，直接打开微信或 WhatsApp 打电话即可。
+   - *(备选：若不想全局切换电脑声卡，也可按 `Win + R` → `ms-settings:apps-volume` 在 Windows 音量合成器里单独把微信的输出设为 `Hi-Fi Cable Input`、输入设为 `CABLE Output`。)*
 
 ## 3. 远程部署排坑记录
 
@@ -58,4 +67,8 @@ sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
 5. **Windows Chromium WebAudio 静音与虚拟麦自测三坑**：
    - 切勿强制 `new AudioContext({ sampleRate: 16000 })` 接 `MediaStreamSource`（与 Windows 声卡原生 48kHz 不一致时易出全 0 静音），且经历 `getDisplayMedia` 弹窗后必须显式 `await audioCtx.resume()` 唤醒，在 JS 里从原生采样率线性降采样至 `16kHz`；
    - `getDisplayMedia` 的视频轨不要立刻 `stop()`（用 `2x2 @ 1fps` 保活至停止同传），否则部分 Chromium 版本会连带掐断系统音频内录；
-   - 当英文语音输出选为 `CABLE Input` 虚拟麦时，声音只进虚拟管道不进本人耳机，前端需提供独立的 `default` 扬声器/耳机副播放器（本地监听开关）方便用户自测听见合成英文。
+   - 当英文语音输出选为 `CABLE Input` 虚拟麦时，声音只进虚拟管道不进本人耳机，前端副播放器（本地监听开关）必须显式绑定物理耳机 `listenOut` 的硬件 `deviceId`（不可用 `'default'`，否则全局接管开启时会灌回 `Hi-Fi Cable Input` 造成同传自激回环）。
+6. **Windows 10/11 COM 切换默认声卡与 `.bat` 单行长度坑**：
+   - 旧版 Vista `IPolicyConfigVista`（`{568b9108-...}`）在 Win10/11 会报 `0x80040154`（未注册类），必须使用 Win10/11 `IPolicyConfig` IID `{F8679F50-850A-41CF-9C72-430F290290C8}` + CLSID `{870AF99C-171D-4F9E-AF0D-E63DF40C2BC9}`，并同时设置 `role = 0 (eConsole), 1 (eMultimedia), 2 (eCommunications)` 才能接管微信/WhatsApp 通话；
+   - `SetConsoleCtrlHandler` 捕获窗口点 `X` 关闭事件时运行在系统新建信号线程，回调内必须先调 `CoInitializeEx(IntPtr.Zero, 0)` 初始化 COM 才能成功恢复声卡；
+   - `cmd.exe` 单行命令硬上限为 `8191` 字符，内嵌 Base64 脚本的 `.bat` 严禁拼成单行超长 `-Command "..."`，应按 76 字符分行写为 `::B64:...` 注释行再由 PowerShell `Get-Content $env:BAT_SELF` 读取解码。
