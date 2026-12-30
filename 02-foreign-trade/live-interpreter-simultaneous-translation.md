@@ -33,4 +33,9 @@ sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
 
 1. **阿里云 ECS 装 Python 大包慢**：从公网镜像拉 `numpy`/`cryptography` 等大包易被限速（曾耗时 30 分钟），在阿里云 ECS 上优先指定阿里云内网源 `http://mirrors.cloud.aliyuncs.com/pypi/simple/ --trusted-host mirrors.cloud.aliyuncs.com`。
 2. **Windows OpenSSH 远程脚本防挂死**：避免在 PowerShell `@"..."@`（含 CRLF）内嵌多行 heredoc 与管道 `systemctl status ... | head`；改用本地构造 LF 脚本经 `stdin` 传给 `ssh root@host "python3 -"` 秒级返回不挂句柄。
-3. **Gemini `native-audio` 模型模态强约束（`1007` 报错）**：`gemini-2.5-flash-native-audio-*` 原生音频模型**不支持** `response_modalities=["TEXT"]`（会报 `1007 The requested combination of response modalities (TEXT) is not supported`）。即便在「只看中文字幕、不播中文语音（`play_audio=False`）」模式下，也必须传 `response_modalities=["AUDIO"]` + `output_audio_transcription=AudioTranscriptionConfig()`，服务端只下发 `output_transcription` 字幕文本、丢弃音频帧即可。
+3. **Gemini `native-audio` 模型模态强约束（`1007` 报错）**：`gemini-2.5-flash-native-audio-*` 原生音频模型**不支持** `response_modalities=["TEXT"]`（会报 `1007`）。即便在「只看中文字幕、不播中文语音（`play_audio=False`）」模式下，也必须传 `response_modalities=["AUDIO"]` + `output_audio_transcription=AudioTranscriptionConfig()`，服务端只下发 `output_transcription` 字幕文本、丢弃音频帧即可。
+4. **`google-genai` `session.receive()` 单轮自动 `break` 坑**：官方 SDK 的 `async for resp in session.receive():` 在收到 `turn_complete` 后会自动 `break` 结束生成器！外层必须包裹 `while not closed:` 持续循环，否则说完第一句话整个连接就会退出重连。
+5. **Windows Chromium WebAudio 静音与虚拟麦自测三坑**：
+   - 切勿强制 `new AudioContext({ sampleRate: 16000 })` 接 `MediaStreamSource`（与 Windows 声卡原生 48kHz 不一致时易出全 0 静音），且经历 `getDisplayMedia` 弹窗后必须显式 `await audioCtx.resume()` 唤醒，在 JS 里从原生采样率线性降采样至 `16kHz`；
+   - `getDisplayMedia` 的视频轨不要立刻 `stop()`（用 `2x2 @ 1fps` 保活至停止同传），否则部分 Chromium 版本会连带掐断系统音频内录；
+   - 当英文语音输出选为 `CABLE Input` 虚拟麦时，声音只进虚拟管道不进本人耳机，前端需提供独立的 `default` 扬声器/耳机副播放器（本地监听开关）方便用户自测听见合成英文。
