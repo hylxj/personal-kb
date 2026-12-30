@@ -1,6 +1,6 @@
 # 个人知识库总索引（INDEX）
 
-> 自动生成于 `2026-12-30 17:32` · 共收录 **39** 篇知识卡片。
+> 自动生成于 `2026-12-30 21:09` · 共收录 **39** 篇知识卡片。
 > 维护原则：**新增前必先查重；同主题直接更新合并，绝不新建冗余副本。**
 
 ## 公司项目 (`01-company/`) — 25 篇
@@ -40,7 +40,7 @@
 | [工业外贸短视频（Facebook Reels / TikTok / YouTube）自然流打法与长短协同](02-foreign-trade/b2b-social-video-organic-traffic-playbook.md) | FacebookReels / TikTok / YouTubeShorts / 自然流 / 外贸获客 / 钩子设计 | 针对高客单工业品在海外社媒的自然流冷启动排错、0-2 秒强钩子公式、去伪造感实证技巧，以及短 Reels 拉新 + 2 分钟置顶长片承接信任的矩阵打法。 | 2026-12-30 |
 | [发电机外贸客户订单与全套单证系统（GenTrade Pro）架构、实战功能与合同风控](02-foreign-trade/generator-trade-web-system.md) | foreign-trade / generator / trade-docs / sales-contract / sqlite / nodejs | 总结成都鼎钢卓越科技发电机外贸系统 GenTrade Pro 的开源选型评估、4C8G 服务器低内存混布架构、P0-P2 全量业务功能及发电机出口合同法务风控要点。 | 2026-12-30 |
 | [发电机外贸赛道 AI 降维打法与加纳（Ghana）市场实战攻略](02-foreign-trade/ghana-and-ai-generator-export-playbook.md) | foreign-trade / generator / ghana / ai-workflow / gsa-coc / dumsor | 总结全球柴油发电机出口趋势与高利润甜点区、基于独立站+单证系统+AI工作流的 5 大降维获客打法，以及西非首站加纳（Ghana）的市场优势、5 大强制清关/技术/收汇硬坑与落地打法。 | 2026-12-30 |
-| [外贸双向实时同声传译桌面工具（DINGGANG Live Interpreter）架构与跨机使用](02-foreign-trade/live-interpreter-simultaneous-translation.md) | 同声传译 / Gemini Live API / WASAPI / VB-Cable / pyaudiowpatch / 外贸会议 | 记录自研双向实时同声传译桌面工具 live-interpreter 的 GitHub 仓库、WASAPI 扬声器内录 + VB-Cable 虚拟麦音频路由原理、Gemini Live API 双通道配置与家里/公司一键启动方法。 | 2026-12-30 |
+| [外贸双向实时同声传译系统（DINGGANG Live Interpreter）云端+本地双模架构与运维](02-foreign-trade/live-interpreter-simultaneous-translation.md) | 同声传译 / Gemini Live API / WebAudio / WASAPI / VB-Cable / 8.156.40.186 | 记录自研双向实时同声传译系统 live-interpreter 在 8.156.40.186:8771/live/ 统一工作台的云端 WebAudio 部署拓扑、海外 10808 隧道复用、浏览器虚拟麦路由及 Windows 本地双模用法。 | 2026-12-30 |
 | [鼎钢外贸独立站门户（dinggang_site）架构、多语言逻辑与线上运维加固](02-foreign-trade/dinggang-company-site.md) | foreign-trade / independent-site / nginx / certbot / deployment / dinggang | 记录外贸独立站 dinggang_site 的仓库位置、多语言切换优先级、阿里云 8.220.89.60 部署拓扑，以及 HTTPS 证书扩展、自动续期与部署脚本对齐方案。 | 2026-12-29 |
 | [外贸独立站 Google SEO / GSC 排障与阿里云域名备案规则](02-foreign-trade/google-seo-gsc-and-aliyun-icp.md) | Google SEO / GSC / 独立站 / dinggangpower / 阿里云备案 / 结构化数据 | 总结外贸独立站（dinggangpower.com）Google 收录提速、GSC 常见报错（Sitemap 裸 IP、Merchant offers、canonical 重复页）修复及阿里云个人/企业备案与海外免备案规则。 | 2026-12-29 |
 | [Meta 生态（WhatsApp / Facebook）风控封号排查与多号运营规范](02-foreign-trade/meta-whatsapp-facebook-risk-control.md) | WhatsApp / Facebook / Meta / 封号排查 / 公共主页 / 外贸社媒 | 总结 WhatsApp 解封后邮箱验证消失/安全锁处理、Facebook 导出日志定位封号根因、Meta 设备/IP 定位原理及公共主页多号授权规范。 | 2026-12-25 |
