@@ -33,3 +33,4 @@ sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
 
 1. **阿里云 ECS 装 Python 大包慢**：从公网镜像拉 `numpy`/`cryptography` 等大包易被限速（曾耗时 30 分钟），在阿里云 ECS 上优先指定阿里云内网源 `http://mirrors.cloud.aliyuncs.com/pypi/simple/ --trusted-host mirrors.cloud.aliyuncs.com`。
 2. **Windows OpenSSH 远程脚本防挂死**：避免在 PowerShell `@"..."@`（含 CRLF）内嵌多行 heredoc 与管道 `systemctl status ... | head`；改用本地构造 LF 脚本经 `stdin` 传给 `ssh root@host "python3 -"` 秒级返回不挂句柄。
+3. **Gemini `native-audio` 模型模态强约束（`1007` 报错）**：`gemini-2.5-flash-native-audio-*` 原生音频模型**不支持** `response_modalities=["TEXT"]`（会报 `1007 The requested combination of response modalities (TEXT) is not supported`）。即便在「只看中文字幕、不播中文语音（`play_audio=False`）」模式下，也必须传 `response_modalities=["AUDIO"]` + `output_audio_transcription=AudioTranscriptionConfig()`，服务端只下发 `output_transcription` 字幕文本、丢弃音频帧即可。
