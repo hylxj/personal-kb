@@ -3,7 +3,7 @@ title: YIMs+（LCP）平台发版机制与典型隐藏坑避坑手册
 category: 01-company
 tags: [yims, lcp, release, spreadjs, vue-row-key, ddl, mysql8, base_code]
 summary: 总结 YIMs+ 146→147 发版自动 DDL 机制、MasterTableSource 重复 id 与分页返回值坑、SpreadJS 19.2.1 按钮失效、base_code 并发撞号、MySQL 8.0 year_month 保留字及字段超长引发 Vue 假报错的根因与解法。
-updated: 2026-12-29
+updated: 2026-12-30
 sources: [b379e41e-fc60-41e6-a28a-35f7086c9280, fdf74319-02da-420a-b8b0-e648929a61bc, d6ad9c28-49f5-40c9-81bf-9e5ac2dce9b1]
 ---
 
@@ -37,3 +37,13 @@ sources: [b379e41e-fc60-41e6-a28a-35f7086c9280, fdf74319-02da-420a-b8b0-e648929a
 
 - 当 `OnSubmit` 未做前置长度校验而直接 `INSERT/UPDATE` 超长文本（如 `WorkInstruction.project_name` 为 `varchar(30)` 却填入 82 字），MySQL 抛出 `Data truncation: Data too long for column ...`（`ExecuteScriptException`），同时异常冒泡至前端监控 SDK `runFuncStrWithTransaction` 会再弹一条 **`Javascript-Vue语法异常`**（实为后端 SQL 截断而非前端语法错误）。
 - **改库规范**：执行物理表 `ALTER TABLE ... MODIFY COLUMN` 扩宽字段后，**必须同步事务 `UPDATE base_data_source_table_column SET length = '...' WHERE table_id = ...`**，防止后续在平台数据源页面点保存时把字段改回原窄长度。
+
+## 7. 146→147 发版自动建表会丢失 `UNIQUE KEY` 与辅助索引（`ON DUPLICATE KEY UPDATE` 退化为纯 `INSERT`）
+
+- **典型现象**：在 147 配置页关掉某生产线（如 `yims_report_production_line_config` 的 `5T0 O/P加工线`、`5T0组立线`）并重新生成报告后，关掉的产线仍在报告中显示，且来回开关过的产线（如 `5LJ加工线`）在报告中重复出现 2 行。
+- **根因**：平台 146→147 发版按数据源元数据在 147 自动建物理表时，**不会同步 146 上通过 DDL 建的 `UNIQUE KEY` 与普通索引**（147 物理表往往只剩 `PRIMARY KEY (id)`）。于是所有依赖 `INSERT ... ON DUPLICATE KEY UPDATE` 的页面/任务（实测一次发版可涉及 25 张配置/报表表）在 147 上永远无法命中唯一键冲突，退化为不断新插重复行，旧的 `is_generate_report=1` 行始终残留。
+- **标准排查与修复顺序（严格遵守 DML 与 DDL 分离）**：
+  1. 用 `information_schema.STATISTICS` 对比 146 与 147 的 `NON_UNIQUE = 0` 唯一索引清单，并检测 147 是否已产生重复行；
+  2. **先跑纯 DML 事务去重**（`START TRANSACTION; DELETE c FROM tbl c JOIN (SELECT uk_cols, MAX(id) keep_id ... HAVING COUNT(*)>1) d ON ... AND c.id < d.keep_id; COMMIT;`），保留最新操作状态；
+  3. **再在事务外跑纯 DDL** `ALTER TABLE ... ADD UNIQUE KEY / ADD KEY` 一次性补齐所有缺失唯一索引与查询索引（如 `idx_ai_status_time`）。
+- **防复发**：每次 146→147 首次发版带入新物理表后，第一时间复查 147 的 `UNIQUE KEY` 是否齐全；或者在 146 建表时同步把唯一索引登记到 `base_data_source_index`。
