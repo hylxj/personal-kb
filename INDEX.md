@@ -1,16 +1,16 @@
 # 个人知识库总索引（INDEX）
 
-> 自动生成于 `2026-12-29 17:33` · 共收录 **35** 篇知识卡片。
+> 自动生成于 `2026-12-30 09:01` · 共收录 **35** 篇知识卡片。
 > 维护原则：**新增前必先查重；同主题直接更新合并，绝不新建冗余副本。**
 
 ## 公司项目 (`01-company/`) — 23 篇
 
 | 文档 | 标签 | 摘要 | 更新日期 |
 | :--- | :--- | :--- | :--- |
+| [YIMs+ 能源周期报表全套体系（配置联动 + 7 张报表 + 人工总结 + PPT 投屏改版）](01-company/yims-energy-reports-and-configs.md) | yims-plus / energy-report / spreadjs / starrocks / ai-report / ppt-report | 记录 YIMs+ 周期报告→能源报告模块从 0 到 1 全套架构（Phase 1 能源生产线/期基准/期目标/市政电量/计划产量 4 大前置配置、Phase 2 全厂与分 5 课 7 张能源报表及年度月度总调度）、仪表台账去「占比」+ 1表多线按当日报工产量动态均摊电量，及生产性管理报告与计划书改版。 | 2026-12-30 |
 | [基恩士 KEYENCE SR-G100 无线扫码枪断连排查与重新配对 SOP](01-company/keyence-sr-g100-scanner-pairing.md) | 基恩士 / KEYENCE / SR-G100 / SR-UB1 / 扫码枪 / 车间硬件 | 记录公司车间产线基恩士 SR-G100 + SR-UB1 无线扫码枪现场扫不出字的完整排查步骤、指示灯前后对比及标准重新配对流程。 | 2026-12-29 |
 | [YIMs+ 后台定时任务调用 Agno 智能体 4 个底层 Bug 与闲时错峰调度体系](01-company/yims-agno-ai-report-graalvm-restapi.md) | yims / agno / graalvm / restapi / ai-report / scheduler | 定位 YIMs+ 后台定时任务调 Agno 的 4 个非鉴权底层 Bug（OkHttp multipart 正则不匹配、RestManager 顶层数组返 null、GraalVM LinkedHashMap 调 JSON.stringify 得 "{}"、/c-session-detail-new 对非流式后台任务 15s 误判僵尸 CANCELLED），确立纯只读 /agno/c-sessions/{sid} 轮询与全厂 8 类 AI 报告闲时错峰调度体系。 | 2026-12-29 |
 | [服务器宕机应急——品质/设备点检离线 Excel 共享盘双向同步架构](01-company/yims-emergency-offline-excel-sync.md) | yims / disaster-recovery / excel / smb / docker / python | 记录将现场点检与 YIMs+ 服务器物理解耦的应急方案：基于 192.168.0.85 共享盘 + 146/147 Python Docker 服务实现防呆模板自动生成、简化命名离线填报、恢复后 Dry-Run 预检 + 逐文件事务入库 + 原生 BPM 推送。 | 2026-12-29 |
-| [YIMs+ 能源周期报表全套体系（配置联动 + 7 张报表 + 人工总结 + PPT 投屏改版）](01-company/yims-energy-reports-and-configs.md) | yims-plus / energy-report / spreadjs / starrocks / ai-report / ppt-report | 记录 YIMs+ 周期报告→能源报告模块从 0 到 1 全套架构（Phase 1 能源生产线/期基准/期目标/市政电量/计划产量 4 大前置配置、Phase 2 全厂与分 5 课 7 张能源报表及年度月度总调度）及生产性管理 3 份报告「人工分析及总结」与 PPT 报告浅灰投屏改版。 | 2026-12-29 |
 | [YIMs+（LCP）平台发版机制与典型隐藏坑避坑手册](01-company/yims-lcp-release-table-ddl-pitfalls.md) | yims / lcp / release / spreadjs / vue-row-key / ddl | 总结 YIMs+ 146→147 发版自动 DDL 机制、MasterTableSource 重复 id 与分页返回值坑、SpreadJS 19.2.1 按钮失效、base_code 并发撞号、MySQL 8.0 year_month 保留字及字段超长引发 Vue 假报错的根因与解法。 | 2026-12-29 |
 | [YIMs+ 复杂表格表单与 StarRocks 数据中心视图开发避坑](01-company/yims-plus-complex-form-and-sr-view.md) | yims-plus / spreadjs / starrocks / data-center-view / snowflake-id | 沉淀 YIMs+ 复杂 Excel 风格计划书模块（CT 削减推进计划）及 StarRocks 通用视图 view_process_device 开发中的核心模式与典型坑点。 | 2026-12-29 |
 | [YIMs+（146/147）慢查询索引治理、点检性能埋点、平板排行与磁盘存储审计](01-company/yims-plus-perf-optimization-and-trace-log.md) | yims-plus / mysql-index / performance / observability / spot-check / quality-record | 全面记录 146/147 生产库严重卡顿治理（千兆网卡满载、错误日志轮询、11 个在线索引、点检脚本去 N+1/加缓存）、端到端性能埋点与平板实测排行、以及 147 磁盘与 MySQL 大表存储审计。 | 2026-12-29 |

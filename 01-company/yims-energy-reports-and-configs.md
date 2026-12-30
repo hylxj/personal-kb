@@ -2,8 +2,8 @@
 title: YIMs+ 能源周期报表全套体系（配置联动 + 7 张报表 + 人工总结 + PPT 投屏改版）
 category: 01-company
 tags: [yims-plus, energy-report, spreadjs, starrocks, ai-report, ppt-report, scheduler]
-summary: 记录 YIMs+ 周期报告→能源报告模块从 0 到 1 全套架构（Phase 1 能源生产线/期基准/期目标/市政电量/计划产量 4 大前置配置、Phase 2 全厂与分 5 课 7 张能源报表及年度月度总调度）及生产性管理 3 份报告「人工分析及总结」与 PPT 报告浅灰投屏改版。
-updated: 2026-12-29
+summary: 记录 YIMs+ 周期报告→能源报告模块从 0 到 1 全套架构（Phase 1 能源生产线/期基准/期目标/市政电量/计划产量 4 大前置配置、Phase 2 全厂与分 5 课 7 张能源报表及年度月度总调度）、仪表台账去「占比」+ 1表多线按当日报工产量动态均摊电量，及生产性管理报告与计划书改版。
+updated: 2026-12-30
 sources: [b379e41e-fc60-41e6-a28a-35f7086c9280, d6ad9c28-49f5-40c9-81bf-9e5ac2dce9b1]
 ---
 
@@ -47,3 +47,10 @@ sources: [b379e41e-fc60-41e6-a28a-35f7086c9280, d6ad9c28-49f5-40c9-81bf-9e5ac2dc
   - 舞台/导航/工具栏改浅灰（`#ECEEF2` / `#E5E7EB`）+ 纯黑 `#000000` 微软雅黑（**题目 `13pt` 加粗，字段正文 `11pt`** 适配投影）；
   - 左侧导航简化为白底黑字 `24px` 粗体 **`P1..P18`**（可收起/展开）；工具栏移至底部居中浮动可折叠，常规与全屏下均支持 **`Enter` 下一页 / `Shift+Enter` 上一页**（按钮点击自动失焦防误触，输入框回车正常换行）；
   - 全报告 18 页全部 23 处图表/表格追加右上角 **`⛶ 放大查看`（`98vw × 96vh` 占满整屏，带缩放与吸顶表头）**；`viewMonthlyProductivityReportModal` 通过 `data-ui-theme="light-gray-v3"` 自动无感重渲染历史报告。
+
+## 4. 仪表台账去「占比」与「1 表多线」按当日报工产量动态均摊电量
+
+- **字段策略（零 DDL 兼容 StarRocks）**：`yims_energy_instrument_physics_line_relation.rate` 在 147 上为 `NOT NULL` 无默认值，且同步至 StarRocks 137 并被智能体视图 `view_energy_meter` 读取。方案为**前端 `_create`/`_edit-or-view` 彻底移除「占比」列（子表 `B:D` 合并放 `能源生产线`，`E` 列放 `删除`，第 3 列改只读 `_merge_pad2` 防 `Column4`），库表保留 `rate` 列**；提交时新增默认写 `rate=1.00 / symbol='add'`，编辑自动保留既有 `symbol`（如 1029/1031 的 `subtract`）及 1 表 1 线历史 `rate`（如表 181 的 `0.50`）。
+- **两段式动态均摊架构（下游零改动、能量 100% 守恒）**：
+  1. **整点采集实时分摊（`dc_elec_all` `MessageHandling`）**：1 表 1 线沿用原静态 `rate` 逻辑；1 表多线还原上一小时表计总读数改用 `SUM(value)`（彻底摆脱动态权重漂移），按当日营业日（`08:00~次日08:00`）各关联能源生产线在 `erp_order_report` 的 `SUM(ok_qty)` 占比分摊（全 0 产量时按产线数 `1/N` 等额均摊，尾差归入最大权重产线保证加总严格守恒），并同步重平衡当日已完成小时与日汇总；
+  2. **日终兜底重算（`recalcMultiLineMeterElecDaily`，每日 `08:15` MySQL Event + MQ 消费）**：复用同一分布式锁 `yims_energy_elec_all:{instrumentId}`，营业日结束后按全天完整报工幂等回刷所有 1 表多线仪表小时明细与日汇总，并支持传参 `{ bizDate }` / `{ startDate, endDate, instrumentId }` 手动补算历史。上线需在平台「消息处理脚本」将 `recalcMultiLineMeterElecDaily_init` 去 `_init` 保存一次热激活。
