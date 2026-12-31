@@ -1,9 +1,9 @@
 ---
 title: MoneyPrinterTurbo / Promo Studio 视频生成智能体架构与部署运维指南
 category: 03-personal
-tags: [MoneyPrinterTurbo, PromoStudio, HyperFrames, HeyGen, MiniMax, SenseVoice, FFmpeg, Nginx, SSH隧道]
-summary: 基于开源 MoneyPrinterTurbo 二次开发的 B2B 视频生成智能体（promo_agent）完整架构、HyperFrames 网页版式、音视频母带、HeyGen 隧道中转、SenseVoice 离线语音录入与低流量服务器部署避坑方案。
-updated: 2026-12-29
+tags: [MoneyPrinterTurbo, PromoStudio, HyperFrames, HeyGen, MiniMax, SenseVoice, FFmpeg, Nginx, SSH隧道, DealerStory, 素材去重]
+summary: 基于开源 MoneyPrinterTurbo 二次开发的 B2B 视频生成智能体（promo_agent）完整架构、四大制片引擎（含爆款经销商 4 拍爽剧）、素材库来源分类/标签/MD5 去重规范、HyperFrames 网页版式、音视频母带、HeyGen 隧道中转、SenseVoice 离线语音录入与低流量服务器部署避坑方案。
+updated: 2026-12-31
 sources: [4981a57c-6e9c-4a55-a142-31cda6a6d6c7, 62c90d12-e275-4026-847c-a0333d1b990b]
 ---
 
@@ -12,10 +12,14 @@ sources: [4981a57c-6e9c-4a55-a142-31cda6a6d6c7, 62c90d12-e275-4026-847c-a0333d1b
 - **仓库定位**：个人 Fork 自 `MoneyPrinterTurbo`（分支 `feat/laodai-borrow`），核心模块为 `promo_agent/`。
 - **核心改进（解决原版音画错位）**：采用 **TTS-First（先逐镜头配音拿真实时长 → 再裁切/对齐画面）**，彻底消除口播与画面错位。
 - **9 步主流程**（`promo_agent/run.py`）：`ingest → storyboard → tts → media → render → assemble → qc → pack → variants`。
-- **双制片引擎**：
+- **四大制片引擎**：
   1. **标准产品片引擎**：素材视觉打标 + DeepSeek 写分镜（强事实校验，绝不用 AI 生成产品本体）+ 多套工业视觉皮肤 + 多平台发布包。
   2. **高定品牌大片引擎**（`promo_agent/cinema_film.py`，`/studio/#/cinema`）：固化 5 幕电影结构（痛点断电 → 极简黑金 `5 SECONDS.` 过场 → 机组中控自启 → 复电高潮 → 末尾 ≤20% 极简品牌落版），内置亮度骤降/骤升自动踩点检测与防叠音校验。
   3. **原生无广告 Reels 工坊**（`promo_agent/native_reels.py`，`#/native-reels`）：纯本地 `ffmpeg` 渲染（0 AI 积分消耗），自动扫描发动机轰鸣音量峰值掐头去尾剪成 `8s/10s/12s/15s`、保留低频加厚引擎原声（`-14 LUFS`），支持白字黑描边 / 白底胶囊 / 0 文字 3 种风格与 6 套工业题材预设，产出「正文+首评置顶+行业群转发」零限流发布三件套。
+  4. **爆款经销商 4 拍爽剧模板引擎**（`promo_agent/dealer_story.py`，`/studio/#/dealer-story`）：内置 6 大海外场景防翻车 Gemini 提示词生成器 + 多段上传/素材库混拼（起点/终点裁剪、跳过中间穿帮段、单段 `0.5x–2.5x` 变速不变调、拆段插补镜）+ 3 段递进底部安全区不重样英文字幕 + `+85Hz` 柴油低频增强，10 秒纯服务器 FFmpeg 一次输出「爆款字幕版 + 无字纯原生版 + 零限流发布三件套」。
+- **公共素材库分类打标与「仅留最优版」去重规范**（`promo_agent/library_meta.py` + `storage/library_meta.json` + 全局规则 `C:\Users\huangyu\.gemini\config\rules\promo-library-sync.md`）：
+  - 按来源分为 **`AI 生成（ai）` / `工厂实拍（real）` / `制作成片（finished）` / `其他（other）`**，支持多标签 `AND/OR` 筛选、空格多关键词组合搜及批量改类打标；
+  - **入库与去重铁律**：多次生成只留最终验收最好的那一版（废稿与换装跑脸旧图严禁入库）；入库前比对 MD5 与同题材旧版，发现重复或被精剪替代的旧版统一安全移出至 `/opt/promo/storage/_dedup_archive_YYYYMMDD/`（保证线上素材库 `MD5 重复 = 0`）。
 - **智能体闭环能力**：
   - **配音实测 → 自动控时**：前置语速校验（`readcheck`：英文 2.6–3.0 词/秒，中文 4.0–4.5 字/秒）；`do_tts` 后若超目标时长，先微调语速（上限 `1.22x`），仍超则回传各镜实测秒数给 DeepSeek 精简重配（最多 2 轮）。
   - **跨任务素材去重记忆**：`storage/library_usage.json` 与 `/var/tmp/used_clips_registry.json` 记账，优先推荐未用素材。

@@ -23,9 +23,9 @@ sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84, 62c90d12-e275-4026-847c-a0333d1b
    - 绑定 **Google Search Console（GSC）**（优先选「网域 Domain」通过 DNS TXT 验证），提交 `sitemap.xml` 并手动请求重点页面编入索引；
    - 安装 **GA4**；开启 **HTTPS**；国内服务器（如阿里云北京）建议套 **Cloudflare CDN** 提速。
 2. **关键词与实测爬坡策略（GSC 实战结论）**：
-   - **优先按 `kVA` 与英式 `catalogue` 优化**：GSC 实测非洲/东南亚/英联邦买家近 70% 为办公室桌面端采购，真实高频搜索词为 `50 kva standby generator`、`cummins 200 kva`、`cummins 100 kva` 及英式 **`diesel generator catalogue`** / `diesel generator size chart`（非美式 `catalog`）。型号页 `<title>` 应将「品牌 + `kVA`」前置，列表页兼顾 `Catalogue & Size Chart`。
-   - **带真实工厂数据表的指南页排名最快**：`fuel-consumption-chart.html` 上线 6 天即冲进第 48 名（远快于大词）；应持续补充《静音箱/防雨罩/拖车尺寸重量与装柜对照表》《康明斯 50/100/200kVA 对比选型指南》等全网独份硬数据页。
-   - **新站前 1 个月忌大改 URL**：先借展示爬坡积累权重（第 5~8 页冒泡 → 3~6 周爬前 3 页）；新增指南后用 GSC「网址检查 → 请求编入索引」加速收录。
+   - **优先按 `kVA` 与英式 `catalogue` 优化（破高曝光 0 点击）**：GSC 实测非洲/东南亚/英联邦买家近 70% 为办公室桌面端采购，真实高频搜索词全按 `kVA`（`50 kva standby generator`、`cummins 200 kva`、`cummins 100 kva`）及英式 **`diesel generator catalogue`**。全站第一流量页 `diesel-generator-fuel-consumption-chart.html` 曾因标题只写 `20kW–1000kW` 导致 `77` 次展示 `0` 点击，改为 **`kVA` 前置双标（`20kVA–1250kVA`）+ 顶部热搜型号直达报价内链卡片**；单品页 `<title>` 去掉内部编号（如 `— CUM-200KW Specs`），改为海外工程师一眼认货的 **真实发动机型号（`4BTA3.9-G2 / 6CTAA8.3-G2 / KTA19-G4`）+ `Fuel & Factory Price`**。
+   - **国产一线动力对比与硬核工程表是蓝海**：实测 `yuchai-diesel-generator.html` CTR 达 **33%**、`cummins-vs-perkins-vs-weichai-yuchai-generator.html` CTR **25%**；应持续发布《100% 纯铜 vs 铝包铜 3D 满载热测试》《潍柴&玉柴 vs 康明斯价格油耗寿命对比》《尺寸装柜对照表》等全网稀缺页。
+   - **新站沙盒与外链破零**：新域名上线前 9 天平均排名约 60（第 6 页）属标准沙盒考察期；忌前 1 个月大改 URL，应通过 Facebook 主页/置顶评论、LinkedIn 及 Kompass/Europages 免费 B2B 名录补外链缩短沙盒期，新页用 GSC「网址检查 → 请求编入索引」加速收录。
 3. **页面与内容**：
    - HTML 源码默认 `<title>`、`<meta description>`、`<h1>` **必须为英文**（切忌默认中文）；
    - 按功率段/型号拆分独立产品页（如 `/models/wc-100kw.html`），避免全站仅 5 个页面；
@@ -34,7 +34,7 @@ sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84, 62c90d12-e275-4026-847c-a0333d1b
    - **国家分拆防吃预算**：加纳（3400 万人，`\$14/天`，CPC 上限 `\$0.85`）+ 紧邻西非圈（科特迪瓦/多哥/贝宁/塞拉利昂/利比里亚）必须与尼日利亚（2.2 亿人，单列 5 大商业州 `\$8/天`，CPC 上限 `\$0.65`）拆成两个独立系列，防止拉各斯吃光加纳预算。
    - **7 项防烧钱开关**：关闭搜索合作伙伴与展示广告网络（只投纯搜索）；地理位置必选 `Presence`（仅所在地用户）；语言勾 `英+法`；首月选 `最大化点击 + CPC 上限`；时段锁 `GMT+0 07:00–22:00`；关自动应用建议与网址自动扩充。
    - **落地页精准对口**：批发/OEM/SKD 词落 `/dealer-oem-skd.html`，主力功率词落 `/cummins-diesel-generator.html`，国产高性价比词落 `/guides/weichai-yuchai-vs-cummins-diesel-generator.html`。
-   - **西非本地否定词黑名单**：除 `rental / repair / used / manual / solar / inverter` 外，必须拉黑当地家用小手拉汽油机品牌与小功率（`petrol, gasoline, tiger, tigmax, firman, elepaq, lutian, 1kva~8kva, jiji, tonaton`），立省 50%+ 散客点击费。
+   - **西非本地否定词黑名单（130+ 词）**：除 `rental / repair / used / manual / solar / inverter / jobs` 外，必须拉黑当地家用小手拉汽油机品牌与小功率（`petrol, gasoline, tiger, tigmax, firman, elepaq, lutian, 1kva~8kva, jiji, tonaton`），立省 50%+ 散客点击费；配合配置 `AW-XXXXXXXXX` 转化追踪（表单提交 + 全站 WhatsApp 按钮点击），严禁购买黑帽快排（防域名被 K）。
 
 ---
 

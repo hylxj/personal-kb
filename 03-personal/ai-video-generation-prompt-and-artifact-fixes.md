@@ -3,7 +3,7 @@ title: AI 视频生成（Veo 3 / 图生视频）提示词工程与穿帮修复�
 category: 03-personal
 tags: [Veo3, Gemini, GoogleFlow, AI视频, PromptEngineering, 穿帮修复, 后期精剪]
 summary: 总结 Google Veo 3 / 图生视频在商业写实与工业大片中的工具选型、垫图规范、高成功率提示词防穿帮规则，以及零消耗额度的后期手术修补方案。
-updated: 2026-12-30
+updated: 2026-12-31
 sources: [4981a57c-6e9c-4a55-a142-31cda6a6d6c7, 62c90d12-e275-4026-847c-a0333d1b990b]
 ---
 
@@ -38,6 +38,8 @@ sources: [4981a57c-6e9c-4a55-a142-31cda6a6d6c7, 62c90d12-e275-4026-847c-a0333d1b
 | **室内冷启动排气管炸出“蘑菇云”** | 室内复杂钢构天花板无天空背景与风向锚点 | AI 不会在室内合理散烟；冷启动冲黑烟**必须配户外阳光/阴天浅色天空留白背景**（40% 上方空域）顺风散淡 |
 | **手部连续做两步操作时“捏空气/按钮消失”** | 1.5s 内要求先拧钥匙再按绿钮 | **1 个片段只做 1 个精细手部动作**：首帧图就让钥匙处于 `ON` 位，提示词只写用右食指正中直按绿钮（禁碰钥匙和红急停） |
 | **绕机拐弯 90° 或大跨度走近导致部件融化漂移** | 从侧面硬拐未露出的水箱正面，或从 3m 一口气贴到 40cm | 严禁让 AI 脑补未露出的 90° 盲区；改用**正面首帧硬切机位**；远景稳拍保持 ~2m 仅微推 30cm，加 `STRICT GEOMETRY LOCK` 锁死空滤桶与排气管分离 |
+| **工业机械动作（如制砖机）侧向穿模/逆向摔砖** | 无图直出文生或尾帧右侧留有空隙，AI 错画侧向传送带+铁栏杆 | **先出“物理直线几何”首帧图**：明确 `inline front-discharge pallet brick press`、模具正下方托板直连正前方同一条直线钢滚筒轨道、`ZERO sideways barrier / ZERO height drop`，目视验真后再转图生视频，最后对过慢出砖段做 `1.7x` 变速不变调提节奏 |
+| **室内冷启动被白墙/顶灯照成“冒白烟”** | 室内强顶灯把 `grey exhaust` 照透 | 室内静音箱改为洁净无烟（`clean near-smokeless modern exhaust, NO white steam`）；需浓黑烟柱的户外开架机强制写 `DENSE DARK CHARCOAL-BLACK diesel smoke, NEVER white steam` |
 
 ## 4. 零额度后期“手术级”去穿帮技巧
 

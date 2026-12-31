@@ -71,3 +71,9 @@ sources: [b379e41e-fc60-41e6-a28a-35f7086c9280, fdf74319-02da-420a-b8b0-e648929a
 - **现象**：146 生成能源报告完全正常，发版到 147 后首次点「生成月份报告」报 `ExecuteScriptException: Data truncation: Data too long for column 'report_html' at row 1`（伴随前端监控弹 `Javascript-Vue语法异常`）。
 - **根因**：146 物理表 DDL 建了 `LONGTEXT`，但 `base_data_source_table_column.type` 写成了 `'text'`；146→147 发版按元数据自动建表，将 7 张能源报告表全部 29 个大字段（`report_html` / `report_data_json` / `ai_analysis_md` / `ai_analysis_html` / `diff_reasons_json`）建成了 64KB 的 `TEXT`。
 - **修复与铁律**：147 跑 `sql/81`（DDL 升 `LONGTEXT`）+ 146/147 双库跑 `sql/82`（事务把元数据 `type` 改为 `'longtext'`）；以后凡物理表是 `LONGTEXT` / `MEDIUMTEXT` / `JSON`，`base_data_source_table_column.type` 必须原样写 `'longtext'` / `'mediumtext'` / `'json'`，严禁降级写 `'text'`。
+
+## 11. `base_code.for_prompt` JSON 写 `b'0'` 报错、通用函数搜索匹配规则与 138 SR 缺列
+
+- **`base_code.for_prompt` 列类型是 `JSON`**：写 `b'0'` 会触发 `Cannot create a JSON value from a string with CHARACTER SET 'binary'` 导致事务脚本半途失败，必须写 `NULL`。
+- **「通用函数」搜索框仅匹配 `base_data_source_catalog.name`**：不匹配 `code` 与 `base_code.function_name`；创建自定义函数目录记录时，`name` 必须填英文函数名（如 `mountDeviceDataTrendH5`），写中文描述会导致在平台搜索函数名搜不到。
+- **138 测试 StarRocks 缺 `is_high_speed` 列**：146 测试环境老看板带高低速筛选会报 `Column 'f.is_high_speed' cannot be resolved`，需在 `192.168.0.138:9030 / lcp_stage` 执行 `ALTER TABLE lcp_stage.yims_record_finish ADD COLUMN is_high_speed tinyint(4) NULL COMMENT "是否高速(1高速 0低速)" AFTER equipment_number` 补齐（StarRocks 同表一次仅能执行一个 Schema Change）。

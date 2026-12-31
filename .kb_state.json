@@ -2,8 +2,8 @@
   "last_full_ingest": "2026-12-25 16:59:30",
   "processed_conversations": {
     "02fcb1bf-0e97-4529-8dda-9329323e0e93": {
-      "mtime": "2026-12-28 11:02",
-      "last_step_index": 1055
+      "mtime": "2026-12-31 14:34",
+      "last_step_index": 1126
     },
     "0fdb0096-37fb-4251-a4bb-6454343adff0": {
       "mtime": "2026-12-22 16:14",
@@ -22,8 +22,8 @@
       "last_step_index": 507
     },
     "4981a57c-6e9c-4a55-a142-31cda6a6d6c7": {
-      "mtime": "2026-12-30 14:35",
-      "last_step_index": 4529
+      "mtime": "2026-12-31 15:46",
+      "last_step_index": 5085
     },
     "51c28df1-43e1-403a-bad9-8d82ebd28cde": {
       "mtime": "2026-12-11 08:44",
@@ -34,16 +34,16 @@
       "last_step_index": 154
     },
     "62c90d12-e275-4026-847c-a0333d1b990b": {
-      "mtime": "2026-12-29 07:57",
-      "last_step_index": 6333
+      "mtime": "2026-12-31 16:26",
+      "last_step_index": 6631
     },
     "85c4b28a-cc2d-4678-86b0-42b1825a8b46": {
       "mtime": "2026-12-23 09:03",
       "last_step_index": 1386
     },
     "8fcf5b16-7d0d-4995-86e4-8b1e1096cd84": {
-      "mtime": "2026-12-30 17:17",
-      "last_step_index": 443
+      "mtime": "2026-12-31 11:00",
+      "last_step_index": 725
     },
     "b379e41e-fc60-41e6-a28a-35f7086c9280": {
       "mtime": "2026-12-30 09:49",
@@ -74,13 +74,17 @@
       "last_step_index": 73
     },
     "d6ad9c28-49f5-40c9-81bf-9e5ac2dce9b1": {
-      "mtime": "2026-12-30 16:52",
-      "last_step_index": 7891
+      "mtime": "2026-12-31 17:09",
+      "last_step_index": 8354
     },
     "b5e56223-b723-463b-bd77-0981fada8889": {
-      "mtime": "2026-12-30 17:30",
+      "mtime": "2026-12-30 17:32",
+      "last_step_index": 51
+    },
+    "4ccd630a-e722-4f2a-afc9-c468f8bfb1ae": {
+      "mtime": "2026-12-31 17:30",
       "last_step_index": 3
     }
   },
-  "last_incremental_sync": "2026-12-30 17:32:11"
+  "last_incremental_sync": "2026-12-31 17:32:42"
 }

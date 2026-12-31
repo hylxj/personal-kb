@@ -63,3 +63,4 @@ sources: [62c90d12-e275-4026-847c-a0333d1b990b, 4981a57c-6e9c-4a55-a142-31cda6a6
 - **系统模板化落地（`D:\Projects\MoneyPrinterTurbo` → `8.156.40.186` `/studio/#/dealer-story`）**：
   - 后端引擎 `promo_agent/dealer_story.py` + API `/api/dealer-story/{presets,prompts,jobs}` + 前端独立卡片入口（`爆款爽剧`）；
   - 支持 6 大场景一键生成防翻车 Gemini 提示词 + 本地上传/素材库多段混拼 + 掐头去尾/跳过中间穿帮段（如删戳屏幕）/单段 `0.5x–2.5x` 变速 + `+85Hz` 柴油低频均衡 + 一次产出 **「爆款字幕版 `final.mp4`」+「无字纯原生版 `final_raw.mp4`」+ 零限流发布三件套**。
+  - **全面屏 9:19.5 与 FB UI 双重安全区实测值**（Remotion 2027 跨年大片质检验证）：左右内缩 `≥136px`、顶部 `≥152px`、底部 `≥356px`；叠加零版权纯代码数学合成贺岁钟琴泛音与电影级低频，且按 `GOP=24` 优化高密度烟花帧渲染。

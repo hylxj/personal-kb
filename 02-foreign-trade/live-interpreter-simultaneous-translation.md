@@ -3,7 +3,7 @@ title: 外贸双向实时同声传译系统（DINGGANG Live Interpreter）云端
 category: 02-foreign-trade
 tags: [同声传译, Gemini Live API, WebAudio, WASAPI, VB-Cable, 8.156.40.186, live-interpreter]
 summary: 记录自研双向实时同声传译系统 live-interpreter 在 8.156.40.186:8771/live/ 统一工作台的云端 WebAudio 部署拓扑、Voxis 级 Windows 全局声卡一键接管（免配置微信/WhatsApp）、海外 10808 隧道复用及排坑实录。
-updated: 2026-12-30
+updated: 2026-12-31
 sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
 ---
 
@@ -91,5 +91,5 @@ sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
      - **Google AI Pro**：每月赠送 **`10 USD`** Gemini API 额度；
      - **Google AI Ultra 5x（`99.99 USD/月`）**：每月赠送 **`40 USD`** Gemini API 额度（够双向同传打满约 **25 小时/月**）；
      - **Google AI Ultra 20x（`249.99 USD/月`）**：每月赠送 **`100 USD`** Gemini API 额度；
-     - 每月赠送额度**未用完可按月滚存累加，单笔有效期 12 个月**。注意默认不会自动生效，需用订阅该会员的个人 `@gmail.com` 主号登录 `https://aistudio.google.com/`，在左侧菜单点击 **`Claim monthly credits`**，按引导绑定你的 API Key 所属项目并勾选 **`Auto-apply`**（首次激活结算资料可能需预充 `5 USD` 初始化），使 API Key 状态从 `Free` 变为 `Paid` 后即可直接抵扣并享受商业隐私保护（语音不用于训练）。
+     - 每月赠送额度**未用完可按月滚存累加，单笔有效期 12 个月**。注意默认不会自动生效，需用订阅该会员的个人 `@gmail.com` 主号登录 `https://aistudio.google.com/`，在左侧菜单点击 **`Claim monthly credits`**，按引导绑定你的 API Key 所属项目并勾选 **`Auto-apply`**（首次激活结算资料可能需预充 `5 USD` 初始化），使 API Key 状态从 `Free` 变为 `Paid` 后即可直接抵扣并享受商业隐私保护（语音不用于训练）。**权限边界**：上述额度仅绑定在付款的**家庭组管理员主号**名下，**家庭组共享子号无法领取**（AI Studio 无入口）；子号可独立绑个人外币卡按量充值 `$5~$10`（账单与通话隐私与家庭组完全隔离），或用独立新 Gmail 领 GCP `$300`（90 天）通过 **Vertex AI**（创建服务账号授 `Vertex AI User` 角色导出 `.json` 密钥，且保持免费试用状态不点 `Upgrade` 则额度耗尽自动暂停 **0 扣费风险**）调用同等 Gemini Live 能力。
 3. **省钱铁律**：通话一结束务必点击页面右上角 **`⏹ 停止`** 断开 WebSocket——因为实时音频流不断开时，静音帧仍会按 `~32 Tokens/秒` 持续计入音频输入（双路空挂 1 小时约 `0.69 USD` ≈ 5 元人民币）。

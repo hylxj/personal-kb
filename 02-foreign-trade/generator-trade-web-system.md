@@ -60,8 +60,19 @@ sources: [14c1e9b0-3306-40a2-8f9d-fd27ffcc071e, 4981a57c-6e9c-4a55-a142-31cda6a6
   - 覆盖西非 6 国（`GH` 加纳、`NG` 尼日利亚、`CI` 科特迪瓦、`TG` 多哥、`BJ` 贝宁、`CM` 喀麦隆）及东/南非、东南亚、中东等预设，含 `utc_offset` 与 `lang`（`en`/`fr`/`es`）；
   - `pickPrimaryEmail` 优先匹配与官网同域名的业务邮箱，屏蔽 `wa.link`/`freshdesk.com` 并降权 `25bonjour@...` 类数字粘连邮箱；
   - `classifyAndTagLead` 自动贴上角色（`独立经销商`/`机电工程商`/`设备租赁商`/`维保配件商`/`品牌官方代理/原厂`/`同行/出口厂家`/`非核心行业`/`社媒噪点`）、品牌倾向、语种区、通道质量与优先级（`S-高优目标`/`A-常规开发`/`B-仅WA`/`X-暂不群发`），默认自动排除原厂分支（Cummins/Mantrac/AKSA/Jubaili/Mikano/CFAO）与中国/土耳其同行出口厂家（`.cn` 等）。
-- **定时智能发信与数据分析（`server/email_automation.ts` + `EmailAutomationHub.tsx`）**：
-  - **防封预热调度器**（`email_scheduler_config`，上线默认关闭防误发）：第 1 周 15 封/天 → 第 2 周 25 封/天 → 稳态 30 封/天；仅周一至周五目标国当地上午 `08:30–11:30` 发送，每封随机间隔 3–8 分钟；
-  - **多语种模板自动路由**：英语区自动套英文介绍信、西非法语国（`CI/TG/BJ/CM/SN`）自动套法语介绍信，支持 5 天未回自动发 1 次对应语种轻跟进（收到回信/退信即止）；
+- **定时智能发信与数据分析（`server/email_automation.ts` + `EmailAutomationHub.tsx` + `LeadFinder.tsx`）**：
+  - **界面双 Tab 拆分**：默认首屏「已查客户池」（顶部 6 张漏斗卡可点击快筛）与「挖掘新客户」（Serper 搜客 + 手动解析官网）分离，避免挤在一屏；
+  - **防封预热调度器**（`email_scheduler_config`，上线默认关闭防误发）：第 1 周 15 封/天 → 第 2 周 25 封/天 → 稳态 30 封/天；仅周一至周五目标国当地上午 `08:30–11:30` 发送（`UTC+1` NG/BJ/CM 对应北京时间 `15:30–18:30`，`UTC+0` GH/CI/TG 对应 `16:30–19:30`），每封随机间隔 3–8 分钟；
+  - **3 级精准语种识别（防喀麦隆等双语国误判）**：① 人工 `英语区`/`法语区` 标签最高优；② 公司名/官网文案/邮箱特征识别（含 `groupe électrogène`/`SARL`/`vente`/`location`/`bonjour@`/`.ci` 判法语，官网纯英文如喀麦隆 `Nagu Generator-Diesel` 自动切英文）；③ 国家主语种兜底（GH/NG 英文，CI/TG/BJ/CM/SN 法语）；支持 5 天未回自动发 1 次对应语种轻跟进（收到回信/退信即止）；
   - **多维分析看板**：漏斗总览 + 按国家 / 角色标签 / 优先级 / 模板 / 近 14 天趋势拆解发信量、退信率与回复率。
+- **开发信核心业务话术与风控定稿（英/法模板通用准则）**：
+  - **绝不笼统写死“全系 100% 纯铜”**：既防止价格战走量批发商觉得太贵不回信，又避免后续报价半铜/铝线经济款引发违约纠纷；同时也**不直白写“卖铝线/半铜”**拉低专业感。采用 **「按市场预算分级透明选配」**：`Brushless alternators matched to your market tier — from 100% pure copper options (Wuxi Faraday / Stamford / Leroy-Somer) to budget-friendly commercial builds, always clearly specified on every quote`；
+  - **谨慎承诺细节**：负载测试写 `Pre-shipment running inspection and load-bank test video (up to 110% load)`（为小机常规试机留余地）；未核实具体组装厂控制器配置前不写死 `SmartGen / DeepSea`，改用通用数字自启动控制面板；
+  - **防退信高回复钩子**：强调“不替代现有供应商、仅作备用比价渠道”（`keep us as a backup source`），结尾问最易回复的 `2 or 3 kVA ratings that move fastest for you`；纯文本商务风、零垃圾词、仅底部 1 条官网链接。
+- **外贸钓鱼大单询盘识破 5 铁证（实战案例 `fluorconstructions.com` 16 台 100kVA 假大单）**：
+  1. **高仿山寨域名**：正牌福陆官网为 `fluor.com` / `fluorconstructors.com`，钓鱼发件域偷改一字母为 `fluorconstructions.com`；
+  2. **照搬化工模板露馅**：要求发电机厂提供化工/医药品才有的 `Certificate of Analysis (COA)`（成分分析报告）；
+  3. **首封直接索要盖公章签字 PI**：跳过配置与付款谈判要 `stamped and signed PI`（常见套路：后续伪造中标通知骗 `$800–$3,500` 备案费/保函费，或 P 图篡改公章 PI 冒名行骗）；
+  4. **职位违和**：跨国 EPC 均走采购部/供应商门户，而非 `Head of Commercial Finance` 用裸邮箱直询；
+  5. **联系方式错漏**：美国地址与电话州区号不匹配，传真号仅 9 位（如 `330-368-422` 少 1 位）。
 - **常见排查**：报错 `535` 99% 为误填 Gmail 登录密码而非 16 位应用专用密码（`myaccount.google.com/apppasswords`）；搜不到入口需先开两步验证并重登 Google 账号。操作手册见 `docs/外贸邮件直发配置操作说明书.md`。

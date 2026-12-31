@@ -1,9 +1,9 @@
 ---
 title: 老 YIMS（日本 YIJ/YRJ、泰国 YSC）性能调优、运维排障与业务改造集锦
 category: 01-company
-tags: [legacy-yims, yij, yrj, ysc, mysql8, performance, excel, electric-board]
-summary: 整合老 YIMS（yims_cloud + ytc-web-applications）海外线上 5 大实战主题：YIJ 2.47 亿大表索引治理与僵尸索引清理、泰国 YSC 单核 VM + my.cnf 777 故障、YRJ/YIJ 电力看板导入与区域拆分规则、LuckyExcel 日文注音乱码修复、多 Sheet 导入与 MTBF/点检改造。
-updated: 2026-12-28
+tags: [legacy-yims, yij, yrj, ysc, mysql8, performance, excel, electric-board, calendar, jenkins]
+summary: 整合老 YIMS（yims_cloud + ytc-web-applications）海外线上与国内实战主题：YIJ 2.47 亿大表索引治理与僵尸索引清理、泰国 YSC 单核 VM + my.cnf 777 故障、YRJ/YIJ 电力看板导入与区域拆分规则、LuckyExcel 日文注音乱码修复、多 Sheet 导入与 MTBF/点检改造，以及工厂日历批设置清空周末 Bug 溯源与 Jenkins 发版核验。
+updated: 2026-12-31
 sources: [02fcb1bf-0e97-4529-8dda-9329323e0e93]
 ---
 
@@ -39,3 +39,8 @@ sources: [02fcb1bf-0e97-4529-8dda-9329323e0e93]
 - **LuckyExcel 日文注音乱码**：在 `ExcelViewer/index.vue` 复用 `xlsx` 内置 `CFB`，拉取 `.xlsx` 后正则剔除 `<rPh>...</rPh>` 与 `<phoneticPr .../>` 再交 `LuckyExcel`。
 - **多 Sheet 产线导入（`ProductionLineBundleImportServiceImpl`）**：EasyExcel 3.1.5 按固定下标 `0~13` 读且**不跳过隐藏 Sheet**，隐藏 `機種情報④` 不可删/挪顺序且隐藏前须清空第 2 行起数据；首工步兼容 `0 / 首工步 / 初工順 / First Route`。
 - **YIJ/YRJ 线长确认 NG 拦截 & 点检审批可编辑**：品质检测校验全量行（不受「只看 NG」过滤影响）；设备点检 `base_spot_equipment_record_data` 加 `remark varchar(500)`，`llConfirm` 同事务保存并重算 OK/NG 拦截。
+- **批量设置工厂日历清空未勾选星期 Bug（`CalendarInfoServiceImpl.submitBatchCalendarInfo`）**：
+  - **现象与根因**：2026-01-20 提交 `7492cf6ce7` 将原先的 `selectList` + `saveOrUpdateBatch` 改为按 `dateRange + physicsLineId` 整段软删（`deleted=1`）再仅插入本次勾选 `weekList`，导致先设周末再设整年工作日时把刚设好的周末全数软删清空。
+  - **修复（`feature-IL38-hy` `12ae605ac2` → `main`）**：先按 `dateRange + weekList` 计算命中的 `targetDates`（兼容双击单日 `weekList` 为空），仅分批查并原地 `saveOrUpdateBatch` 更新命中日期（保留未勾选星期，清理同日多余重复行）。
+  - **线上版本影响与 Jenkins 核验**：因 `yims-module-system` 很少随 `base` 发版，通过 Jenkins（`http://192.168.0.140:8081`）构建记录交叉各库 `system_calendar_info` `deleted=1` 行数确认：**日本 YIJ（`#29` 2025-11-04）、YRJ（`#4` 2025-11-03）、美国 YNA（`#29` 2025-11-03）** 均早于 `2026-01-20` 故线上安全；**国内老 YIMS 生产（YTC `#337` 2026-09-17）** 与 `package-yims-cloud-gateway-infra-system #31` 已带此 Bug。后续无论修国内还是发日本 `system`，必须先将 `12ae605ac2` 合入 `main` 重跑 `package-yims-cloud-gateway-infra-system` 打新包。
+  - **138 测试发版耗时 22.5 分钟排查**：`test-yims-cloud` Maven 编译仅 ~3 分钟，其余 ~16 分钟为清理过 Docker 缓存后串行 `docker build` 4 个服务（`gateway`/`system`/`infra`/`base`）各从 `mirrors.aliyun.com/alpine/v3.9` 重装 `fontconfig`/`ttf-dejavu`/`tzdata`，基础层重缓存后即恢复正常速度。

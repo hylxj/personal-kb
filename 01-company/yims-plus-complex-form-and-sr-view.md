@@ -1,9 +1,9 @@
 ---
 title: YIMs+ 复杂表格表单与 StarRocks 数据中心视图开发避坑
 category: 01-company
-tags: [yims-plus, spreadjs, starrocks, data-center-view, snowflake-id]
-summary: 沉淀 YIMs+ 复杂 Excel 风格计划书模块（CT 削减推进计划）及 StarRocks 通用视图 view_process_device 开发中的核心模式与典型坑点。
-updated: 2026-12-29
+tags: [yims-plus, spreadjs, starrocks, data-center-view, snowflake-id, html5, canvas2d, goview]
+summary: 沉淀 YIMs+ 复杂 Excel 风格计划书模块（CT 削减推进计划）、StarRocks 通用视图 view_process_device 开发，以及 GoView 看板空壳直挂原生 HTML5+Canvas 2D 微应用（设备数据倾向分析）的核心模式与典型坑点。
+updated: 2026-12-31
 sources: [4923d4b2-8a91-444c-b704-93fb4c07f6ed, d6ad9c28-49f5-40c9-81bf-9e5ac2dce9b1, b379e41e-fc60-41e6-a28a-35f7086c9280]
 ---
 
@@ -26,3 +26,14 @@ sources: [4923d4b2-8a91-444c-b704-93fb4c07f6ed, d6ad9c28-49f5-40c9-81bf-9e5ac2dc
 - **必避 2 个大坑**：
   1. **StarRocks `group_concat_max_len=1024` 截断非法 JSON**：多工位设备拼接 JSON 实测超 1,200 字节，`GROUP_CONCAT` 会直接截断成非法 JSON；**必须改用 `ARRAY_JOIN(ARRAY_AGG(JSON_STRING(JSON_OBJECT('station', ps.code, 'fix', ps.fixture_nums)) ORDER BY ps.code, ps.id), ',')`**，并外层 `SELECT DISTINCT` 消除重复配置脏行。
   2. **146 手工分配雪花 ID 并发撞号**：不同脚本同日使用相近手工 ID 段（如 `2138000000000002601`）会覆写 `base_data_source_catalog` 导致页面找不到视图；分配前需预留日期戳独立号段并查 9 张平台表 0 冲突。
+
+## 3. YIMs+ 看板空壳直挂原生 HTML5 + Canvas 2D 微应用模式（`设备数据倾向分析`）
+
+当需要一屏平铺 `4~72` 张实时图表且要求毫秒级渲染与定制交互时，GoView 原生 `DynamicGrid + ECharts` 会严重卡顿；可采用 **「极简 `base_chart_config`（`isBackendExecutes: false`）空壳 + 自定义函数浏览器端直挂原生 HTML5/Canvas 2D」**，不改公司 Vue 源码、零外部部署，直接复用 `ctx.db.query` 与 `ctx.openPage`（源码见 `yims_skill/code/device_data_trend_h5/`）：
+
+1. **`Template` JSON 必须包裹在 `viewJson` 内部**：GoView 引擎仅读取 `viewJson.componentList`、`viewJson.pageEvents` 与 `viewJson.editCanvasConfig.previewScaleType: "full"`（`config_json` 配 `{"isBackendExecutes": false, "searchSchemas": []}`）。误将 `componentList` / `pageEvents` 放顶层会导致画布一片空白且不触发挂载脚本。
+2. **穿透 `transform: scale` 定位无缩放视口 + 路由防重卸载**：在 `Template` 放 1 个透明锚点文本（如 `__YIMS_DEV_TREND_H5_ANCHOR_...__`），`OnInitConditions` 与 `OnRefreshingComponentValue` 双钩子异步触发（入口加路由级幂等锁）；挂载函数用 `document.createTreeWalker` 找到锚点后向上穿透 GoView 缩放层定位外层无缩放主视口（严格避开顶部导航与左侧菜单栏），以 `position: absolute; inset: 0` + `ResizeObserver` 覆盖，并定时监听路由变更自动卸载 DOM/样式还原容器。
+3. **纯 MySQL 三步无 JOIN 查法与抽样护栏（零 StarRocks/智能体）**：
+   - **边界**：147 生产 MySQL `yims_record_finish`（~992 万行）仅保留**近 ~2 个月热数据**（`2026-11-04` 至今），`yims_record_finish_auto_child` 达 6,025 万行；
+   - **三步走索引**：① 查小表 `yims_inspect_auto` + `yims_inspect_auto_child(type='Value')` 取上下限/控限；② 查 `yims_record_finish`（强走 `idx_line_start_equipment`，单次上限 `MAX_DAYS=30` / `MAX_FINISH_SCAN=30000`）；超过 `2,000` 条（≤3 个检查项放宽至 `5,000`）时做 **100% 保留 NG（≤60% 上限）+ OK 等距抽样**；③ 将 `record_id` 按 `CHUNK_SIZE=400, CONCURRENCY=3` 分片并发查 `yims_record_finish_auto_child`（强走 `idx_rfac_record_id`，实测 35# 5 天 2,000 件×34 项单批 13,200 行耗时 ~334ms），前端内存计算 Cpk 与统计并通过 `devicePixelRatio` 原生 Canvas 2D 秒绘多图（点击单图放大可加载该单项全量最多 `10,000` 点）。
+4. **下拉模糊搜索切勿拼入 19 位雪花 `id`**：仅按显示名称 `label` 过滤且前缀命中置顶，否则搜 `"29"` 会把所有 19 位雪花 ID 中恰含 `"29"` 的无关产线全匹配出来。
