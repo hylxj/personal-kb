@@ -1,12 +1,13 @@
 # 个人知识库总索引（INDEX）
 
-> 自动生成于 `2026-12-31 08:19` · 共收录 **39** 篇知识卡片。
+> 自动生成于 `2026-12-31 10:14` · 共收录 **39** 篇知识卡片。
 > 维护原则：**新增前必先查重；同主题直接更新合并，绝不新建冗余副本。**
 
 ## 公司项目 (`01-company/`) — 25 篇
 
 | 文档 | 标签 | 摘要 | 更新日期 |
 | :--- | :--- | :--- | :--- |
+| [压铸稼动率异常偏低（队列积压）与合模数台账漏算排查及根治](01-company/yims-dc-sync-info-backlog-and-rate-recalc.md) | yims / die-casting / mq-backlog / DailyRateHistoryTask / mould-close | 排查压铸机正常生产却稼动率暴跌（qaDataWarnAlarmMsgTrigger 同步重查询拖死 dc_sync_info 队列）及补排班漏算合模台账（rebuildMouldClose 排末尾超时），并固化重算与兜底机制。 | 2026-12-31 |
 | [YIMs+（LCP）平台发版机制与典型隐藏坑避坑手册](01-company/yims-lcp-release-table-ddl-pitfalls.md) | yims / lcp / release / system_menu / layout / spreadjs | 总结 YIMs+ 146→147 发版自动 DDL 机制、system_menu 写 NULL 导入 147 变空串致顶部导航塌陷、发版漏非主键索引、业务配置表不同步、MasterTableSource 重复 id 与分页返回值坑、SpreadJS 19.2.1 按钮失效、base_code 并发撞号、MySQL 8.0 year_month 保留字及字段超长引发 Vue 假报错的根因与解法。 | 2026-12-31 |
 | [YIMs+ 报修联动变化点「外部流转」跳过节点校验与字段被覆盖排查（repairChangePushState）](01-company/yims-change-point-bpm-validation-pitfalls.md) | yims-plus / change-point / equipment-repair / bpm / validation / repairChangePushState | 定位 YIMs+ 变化点流转到「检技确认（节点5）」时因缺必填项（如「修了/换了什么?」）卡死且无法补填的根因，还原历史归档表追踪覆盖真相，并确立外部流转前置校验与自动兜底修复方案。 | 2026-12-30 |
 | [YIMs+ 能源周期报表全套体系（配置联动 + 7 张报表 + 人工总结 + PPT 投屏改版）](01-company/yims-energy-reports-and-configs.md) | yims-plus / energy-report / spreadjs / starrocks / ai-report / ppt-report | 记录 YIMs+ 周期报告→能源报告模块从 0 到 1 全套架构（Phase 1 能源生产线/期基准/期目标/市政电量/计划产量 4 大前置配置、Phase 2 全厂与分 5 课 7 张能源报表及年度月度总调度）、仪表台账去「占比」+ 1表多线按当日报工产量动态均摊电量，及生产性管理报告与计划书改版。 | 2026-12-30 |
@@ -24,7 +25,6 @@
 | [SCADA 网关（lcp-gateway-go）工位防呆写回 2 排查与仓库治理](01-company/scada-gateway-ch22240-and-repo-audit.md) | scada / lcp-gateway-go / plc / postgres / mongodb / git-audit | 记录 172.168.13.251 AI 检查设备 CH22240/CH22241 持续向 PLC 写回 2 的双根因全链路排查法、给电气/PLC 的 4 组硬证据模式，以及 lcp_scada_gateway 线上版本核验与合分支前审计。 | 2026-12-25 |
 | [YIMs+ 保全/技术报修列表 20 秒超时排查与覆盖索引+延迟关联优化](01-company/yims-bpm-repair-list-sql-optimization.md) | yims / mysql / bpm_process_instance / sql-optimization / covering-index / deferred-join | 解决 repairRecordDataSource（27 个报修菜单共用）因 bpm_process_instance 3.4GB 聚簇索引回表与 9 表 JOIN 分页 COUNT 导致的 20 秒 JDBC 超时，响应降至 20~300ms。 | 2026-12-25 |
 | [三坐标（CMM）多夹具漏导 & 扫码枪故障缺码入库修复与隔离规范](01-company/yims-cmm-three-coordinate-import-bugs.md) | yims / cmm / three-coordinate / go / file_oper_plugin | 定位 147:8066 Go 解析服务 file_oper_plugin 未推 Git 被覆盖导致多夹具回退、**扫码 占位符误判真码及 0 命中静默进 success/ 的缺陷，确立有码必扫真码、不匹配进 unmatched/ 规范。 | 2026-12-25 |
-| [压铸稼动率异常偏低（队列积压）与合模数台账漏算排查及根治](01-company/yims-dc-sync-info-backlog-and-rate-recalc.md) | yims / die-casting / mq-backlog / DailyRateHistoryTask / mould-close | 排查压铸机正常生产却稼动率暴跌（qaDataWarnAlarmMsgTrigger 同步重查询拖死 dc_sync_info 队列）及补排班漏算合模台账（rebuildMouldClose 排末尾超时），并固化重算与兜底机制。 | 2026-12-25 |
 | [车间新购工业一体机（Intel J1900 + 基恩士 SRX100）扫码失焦与整机死机软硬件排查](01-company/yims-industrial-pc-scanner-freeze-diag.md) | yims / pad-report / industrial-pc / j1900 / keyence / chrome | 排查并解决上汽产线新一体机「扫不上 + 持续扫整机僵死」问题，覆盖前端自动保焦/音频单例/版本弹窗去重、中文输入法干扰及 Intel J1900 + Win10 1909 三项硬件系统优化。 | 2026-12-25 |
 | [加工线刀具更换实绩寿命归零/负数 & 长寿命分析缺失排查与修复](01-company/yims-knife-life-and-longlife-bugs.md) | yims / knife / tool-life / brother-cnc / sql-window-function | 定位自动采集换刀清零旧刀寿命、延迟登记覆盖峰值、Brother 兄弟机剩余倒数模式出现负数、以及 tableSourceknifeLonglifeAnalysis 窗口函数缺分组维度导致多机台记录消失的根因与修复。 | 2026-12-25 |
 | [YIMs+ 模具报修→装模→生产确认→待送检关联断裂排查（repair_ids 误清空）](01-company/yims-mould-repair-flow-bugs.md) | yims / mould / bpm / repair_ids / bug-fix | 定位旧送检单终审通过时将模具 yims_mould_info.repair_ids 一刀切置 NULL、误清在途新维保单导致后续无法进入待送检列表的 Bug，并给出精准剔除修复。 | 2026-12-25 |
