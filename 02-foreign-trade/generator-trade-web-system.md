@@ -1,9 +1,9 @@
 ---
 title: 发电机外贸客户订单与全套单证系统（GenTrade Pro）架构、实战功能与合同风控
 category: 02-foreign-trade
-tags: [foreign-trade, generator, trade-docs, sales-contract, sqlite, nodejs, deployment]
-summary: 总结成都鼎钢卓越科技发电机外贸系统 GenTrade Pro 的开源选型评估、4C8G 服务器低内存混布架构、P0-P2 全量业务功能及发电机出口合同法务风控要点。
-updated: 2026-12-30
+tags: [foreign-trade, generator, trade-docs, email-automation, imap-sync, sqlite, nodejs, deployment]
+summary: 总结成都鼎钢卓越科技发电机外贸系统 GenTrade Pro 的架构、P0-P2 全量单证功能、合同风控，以及西非拓客自动打标、定时智能发信、IMAP 回信/退信同步与数据分析闭环。
+updated: 2026-12-31
 sources: [14c1e9b0-3306-40a2-8f9d-fd27ffcc071e, 4981a57c-6e9c-4a55-a142-31cda6a6d6c7]
 ---
 
@@ -51,12 +51,17 @@ sources: [14c1e9b0-3306-40a2-8f9d-fd27ffcc071e, 4981a57c-6e9c-4a55-a142-31cda6a6
 4. **出厂验货与所有权**：明确 ISO 8528 `0%~110%` 满载测试与 SGS/BV 验货；禁止擅自扣款抵销，风险按 Incoterms 转移但所有权收齐尾款后转移。
 5. **签约谈判策略**：大单（≥5 万美金）用 18 条+3 附件正式版（初稿不主动写卖方逾期罚款）；纯英文新客户发英文版；小试单用精简版加快成交。
 
-## 6. 跨境开发信双通道 API 直发与海外 SMTP 中转架构
+## 6. 跨境开发信全自动闭环：找客清洗打标 → 定时智能发信 → IMAP 回信同步与分析
 
-- **网络连通现实**：国内阿里云 `8.156.40.186` 无法直连 `smtp.gmail.com` 与 `gmail.googleapis.com`（直接超时），但可直连 `api.resend.com` / `api.brevo.com` 及海外独立站 `8.220.89.60`；而 `8.220.89.60` 直连 `smtp.gmail.com:465 / 587` 秒通。
-- **双通道方案（`server/email_sender.ts` + `email_config` / `email_send_logs` 表）**：
-  1. **Gmail 通道（最快落地）**：`dinggang4500@gmail.com` 开启两步验证 + 生成 **16 位应用专用密码**（不用 OAuth 2.0，因个人测试态 OAuth 每 7 天失效），由 ERP 经 `X-Site-Secret` 签名调海外 `8.220.89.60` 的 `/api/internal/smtp-relay`（支持最大 `10MB` 附件）加密直连 Google `465` 端口；发信自动进入 Gmail「已发送」箱、永不过期。
-  2. **Resend / Brevo / 企业 SMTP 通道**：国内直连 `Resend API`（免费 3,000 封/月，配 3 条 DNS 即可用 `sales@dinggangpower.com` 提升老外信任度）或 `Brevo API`（300 封/天）及阿里云/腾讯企业邮。
-- **防封、操作文档与常见报错排查**：默认上限 `35 封/天` + 最小间隔 `15 秒`、同一收件人 `24 小时内` 重发拦截提醒、支持多选线索邮箱 + 抄送 + 挂 3 个附件（PDF 报价单/画册/Excel），发送成功自动改线索状态为「已发开发信」并写入 CRM 跟进记录。完整操作手册见仓库 `docs/外贸邮件直发配置操作说明书.md`（及 3 页矢量 PDF）。
-  - 报错 **`535`**：99% 为误填 Gmail 登录密码而非 16 位应用专用密码（`myaccount.google.com/apppasswords`），或复制遗漏字符；
-  - **搜不到 `apppasswords` 入口**：未开启 Google 两步验证，或刚开启后需退出并重新登录一次 Google 账号刷新。
+- **网络连通与双中转架构**：国内阿里云 `8.156.40.186` 无法直连 `smtp.gmail.com` / `imap.gmail.com`，统一经海外独立站 `8.220.89.60`（`dinggang_site/server.py`，`X-Site-Secret` 鉴权 + 严格域名白名单）提供：
+  1. **`POST /api/internal/smtp-relay`**：用同一套 Gmail 账号 + **16 位应用专用密码**（无需易过期的 OAuth）走 `smtp.gmail.com:465` 直发，支持最大 `10MB` 附件；
+  2. **`POST /api/internal/imap-sync`**：复用同一套 16 位密码走只读 `BODY.PEEK[]`（不改写邮箱未读状态）连 `imap.gmail.com:993`，每 15 分钟自动拉取收件箱，匹配客户回信（关联 `In-Reply-To`/`References`/发件人邮箱，自动标记 `replied` 并停发后续跟进）、自动识别退信（`Mail Delivery Subsystem`，打标 `邮箱退信` 并排除群发），同时过滤 `noreply`/Meta 广告收据等系统通知，仅沉淀真实客户回信与询盘至 `email_replies`。
+- **多维智能打标与主邮箱清洗（`server/lead_finder.ts`）**：
+  - 覆盖西非 6 国（`GH` 加纳、`NG` 尼日利亚、`CI` 科特迪瓦、`TG` 多哥、`BJ` 贝宁、`CM` 喀麦隆）及东/南非、东南亚、中东等预设，含 `utc_offset` 与 `lang`（`en`/`fr`/`es`）；
+  - `pickPrimaryEmail` 优先匹配与官网同域名的业务邮箱，屏蔽 `wa.link`/`freshdesk.com` 并降权 `25bonjour@...` 类数字粘连邮箱；
+  - `classifyAndTagLead` 自动贴上角色（`独立经销商`/`机电工程商`/`设备租赁商`/`维保配件商`/`品牌官方代理/原厂`/`同行/出口厂家`/`非核心行业`/`社媒噪点`）、品牌倾向、语种区、通道质量与优先级（`S-高优目标`/`A-常规开发`/`B-仅WA`/`X-暂不群发`），默认自动排除原厂分支（Cummins/Mantrac/AKSA/Jubaili/Mikano/CFAO）与中国/土耳其同行出口厂家（`.cn` 等）。
+- **定时智能发信与数据分析（`server/email_automation.ts` + `EmailAutomationHub.tsx`）**：
+  - **防封预热调度器**（`email_scheduler_config`，上线默认关闭防误发）：第 1 周 15 封/天 → 第 2 周 25 封/天 → 稳态 30 封/天；仅周一至周五目标国当地上午 `08:30–11:30` 发送，每封随机间隔 3–8 分钟；
+  - **多语种模板自动路由**：英语区自动套英文介绍信、西非法语国（`CI/TG/BJ/CM/SN`）自动套法语介绍信，支持 5 天未回自动发 1 次对应语种轻跟进（收到回信/退信即止）；
+  - **多维分析看板**：漏斗总览 + 按国家 / 角色标签 / 优先级 / 模板 / 近 14 天趋势拆解发信量、退信率与回复率。
+- **常见排查**：报错 `535` 99% 为误填 Gmail 登录密码而非 16 位应用专用密码（`myaccount.google.com/apppasswords`）；搜不到入口需先开两步验证并重登 Google 账号。操作手册见 `docs/外贸邮件直发配置操作说明书.md`。
