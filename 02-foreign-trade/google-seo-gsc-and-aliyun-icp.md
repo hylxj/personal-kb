@@ -30,7 +30,11 @@ sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84, 62c90d12-e275-4026-847c-a0333d1b
    - HTML 源码默认 `<title>`、`<meta description>`、`<h1>` **必须为英文**（切忌默认中文）；
    - 按功率段/型号拆分独立产品页（如 `/models/wc-100kw.html`），避免全站仅 5 个页面；
    - 增加选型指南/油耗表/品牌对比英文博客 + YouTube 试车装柜短视频外链。
-4. **快速拿询盘（Google Ads）**：精准/词组匹配 B2B 采购词，务必加否定关键词（`repair / rental / used / manual / free / home depot`），优先投东南亚、非洲、中东、南美等高需求地区，落地页配醒目 WhatsApp 一键询盘按钮。
+4. **快速拿询盘（Google Ads 西非加纳及周边 B2B 实战参数）**：
+   - **国家分拆防吃预算**：加纳（3400 万人，`\$14/天`，CPC 上限 `\$0.85`）+ 紧邻西非圈（科特迪瓦/多哥/贝宁/塞拉利昂/利比里亚）必须与尼日利亚（2.2 亿人，单列 5 大商业州 `\$8/天`，CPC 上限 `\$0.65`）拆成两个独立系列，防止拉各斯吃光加纳预算。
+   - **7 项防烧钱开关**：关闭搜索合作伙伴与展示广告网络（只投纯搜索）；地理位置必选 `Presence`（仅所在地用户）；语言勾 `英+法`；首月选 `最大化点击 + CPC 上限`；时段锁 `GMT+0 07:00–22:00`；关自动应用建议与网址自动扩充。
+   - **落地页精准对口**：批发/OEM/SKD 词落 `/dealer-oem-skd.html`，主力功率词落 `/cummins-diesel-generator.html`，国产高性价比词落 `/guides/weichai-yuchai-vs-cummins-diesel-generator.html`。
+   - **西非本地否定词黑名单**：除 `rental / repair / used / manual / solar / inverter` 外，必须拉黑当地家用小手拉汽油机品牌与小功率（`petrol, gasoline, tiger, tigmax, firman, elepaq, lutian, 1kva~8kva, jiji, tonaton`），立省 50%+ 散客点击费。
 
 ---
 
