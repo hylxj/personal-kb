@@ -65,3 +65,9 @@ sources: [b379e41e-fc60-41e6-a28a-35f7086c9280, fdf74319-02da-420a-b8b0-e648929a
 ## 9. 业务配置表数据不随 146→147 发版同步（如 `yims_ai_report_schedule_config`）
 
 - 平台发版仅同步元数据表，**不同步业务表内数据**。例如 12-30 能源报表发版后，147 上 `yims_ai_report_schedule_config` 仍只有旧的 8 条（缺 7 条能源报告注册记录且缺 `uk_report_code`），需用 `sql/80_dml_147_sync_energy_ai_schedule_config_20261231.sql`（`WHERE NOT EXISTS` 幂等事务）补齐到 147，夜间 `aiReportIdleDispatcher` 才会调度能源报告跑 AI。
+
+## 10. `base_data_source_table_column.type` 误写 `'text'` 致 147 物理表 `LONGTEXT` 退化为 64KB `TEXT`
+
+- **现象**：146 生成能源报告完全正常，发版到 147 后首次点「生成月份报告」报 `ExecuteScriptException: Data truncation: Data too long for column 'report_html' at row 1`（伴随前端监控弹 `Javascript-Vue语法异常`）。
+- **根因**：146 物理表 DDL 建了 `LONGTEXT`，但 `base_data_source_table_column.type` 写成了 `'text'`；146→147 发版按元数据自动建表，将 7 张能源报告表全部 29 个大字段（`report_html` / `report_data_json` / `ai_analysis_md` / `ai_analysis_html` / `diff_reasons_json`）建成了 64KB 的 `TEXT`。
+- **修复与铁律**：147 跑 `sql/81`（DDL 升 `LONGTEXT`）+ 146/147 双库跑 `sql/82`（事务把元数据 `type` 改为 `'longtext'`）；以后凡物理表是 `LONGTEXT` / `MEDIUMTEXT` / `JSON`，`base_data_source_table_column.type` 必须原样写 `'longtext'` / `'mediumtext'` / `'json'`，严禁降级写 `'text'`。
