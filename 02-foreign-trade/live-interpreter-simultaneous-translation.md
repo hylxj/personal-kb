@@ -87,4 +87,9 @@ sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
 2. **新账号两类免费额度区分**：
    - **Google AI Studio 永久免费层（Free Tier，免绑卡）**：`0 USD`，按天刷新免费配额，但限制并发连接数（约 3~5 路）与每日建连次数（约 20 次/天），适合开发调试与短通话测试，且免费层数据可能被 Google 用于模型改进；升级 Paid Tier 1 后不限日常通话且承诺业务语音不用于训练。
    - **Google Cloud（GCP）新注册 `300 USD`（90 天）试用赠金避坑**：GCP 新绑外币卡赠送的 `300 USD` 赠金**不能抵扣 Google AI Studio（`AIzaSy...` Key）账单**，但**可以抵扣 GCP 企业侧 Vertex AI 的 Gemini Live API** 及云服务器等 GCP 资源。
+   - **Google AI Pro / Ultra 个人订阅自带每月 Gemini API 额度（可直接抵扣 `AIzaSy...` Key！）**：
+     - **Google AI Pro**：每月赠送 **`10 USD`** Gemini API 额度；
+     - **Google AI Ultra 5x（`99.99 USD/月`）**：每月赠送 **`40 USD`** Gemini API 额度（够双向同传打满约 **25 小时/月**）；
+     - **Google AI Ultra 20x（`249.99 USD/月`）**：每月赠送 **`100 USD`** Gemini API 额度；
+     - 每月赠送额度**未用完可按月滚存累加，单笔有效期 12 个月**。注意默认不会自动生效，需用订阅该会员的个人 `@gmail.com` 主号登录 `https://aistudio.google.com/`，在左侧菜单点击 **`Claim monthly credits`**，按引导绑定你的 API Key 所属项目并勾选 **`Auto-apply`**（首次激活结算资料可能需预充 `5 USD` 初始化），使 API Key 状态从 `Free` 变为 `Paid` 后即可直接抵扣并享受商业隐私保护（语音不用于训练）。
 3. **省钱铁律**：通话一结束务必点击页面右上角 **`⏹ 停止`** 断开 WebSocket——因为实时音频流不断开时，静音帧仍会按 `~32 Tokens/秒` 持续计入音频输入（双路空挂 1 小时约 `0.69 USD` ≈ 5 元人民币）。
