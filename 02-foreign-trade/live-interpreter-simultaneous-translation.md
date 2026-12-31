@@ -74,3 +74,17 @@ sources: [8fcf5b16-7d0d-4995-86e4-8b1e1096cd84]
    - 旧版 Vista `IPolicyConfigVista`（`{568b9108-...}`）在 Win10/11 会报 `0x80040154`（未注册类），必须使用 Win10/11 `IPolicyConfig` IID `{F8679F50-850A-41CF-9C72-430F290290C8}` + CLSID `{870AF99C-171D-4F9E-AF0D-E63DF40C2BC9}`，并同时设置 `role = 0 (eConsole), 1 (eMultimedia), 2 (eCommunications)` 才能接管微信/WhatsApp 通话；
    - `SetConsoleCtrlHandler` 捕获窗口点 `X` 关闭事件时运行在系统新建信号线程，回调内必须先调 `CoInitializeEx(IntPtr.Zero, 0)` 初始化 COM 才能成功恢复声卡；
    - `cmd.exe` 单行命令硬上限为 `8191` 字符，内嵌 Base64 脚本的 `.bat` 严禁拼成单行超长 `-Command "..."`，应按 76 字符分行写为 `::B64:...` 注释行再由 PowerShell `Get-Content $env:BAT_SELF` 读取解码。
+
+## 4. Gemini Live API 计费标准、免费额度与省钱铁律
+
+系统当前使用的原生语音同传模型 `gemini-2.5-flash-native-audio-preview-12-2025` 官方计费与免费规则如下：
+
+1. **官方单价（Paid Tier 按量计费，无月租）**：
+   - **音频输入**：`3.00 USD / 100 万 Tokens`（折算率约 `25 ~ 32 Tokens/秒`，单路 1 小时约 `11.5 万 Tokens`，连静音流也会计入输入）；
+   - **音频输出**：`12.00 USD / 100 万 Tokens`；
+   - **文本输入 / 文本字幕输出**：输入 `0.50 USD / 100 万 Tokens`，输出 `2.00 USD / 100 万 Tokens`；
+   - **实战双向通话成本**：双通道全开打满 **1 小时**外贸电话约消耗 **`1.5 ~ 1.7 USD`（约合人民币 `11 ~ 12 元/小时`，约 `0.2 元/分钟`）**。
+2. **新账号两类免费额度区分**：
+   - **Google AI Studio 永久免费层（Free Tier，免绑卡）**：`0 USD`，按天刷新免费配额，但限制并发连接数（约 3~5 路）与每日建连次数（约 20 次/天），适合开发调试与短通话测试，且免费层数据可能被 Google 用于模型改进；升级 Paid Tier 1 后不限日常通话且承诺业务语音不用于训练。
+   - **Google Cloud（GCP）新注册 `300 USD`（90 天）试用赠金避坑**：GCP 新绑外币卡赠送的 `300 USD` 赠金**不能抵扣 Google AI Studio（`AIzaSy...` Key）账单**，但**可以抵扣 GCP 企业侧 Vertex AI 的 Gemini Live API** 及云服务器等 GCP 资源。
+3. **省钱铁律**：通话一结束务必点击页面右上角 **`⏹ 停止`** 断开 WebSocket——因为实时音频流不断开时，静音帧仍会按 `~32 Tokens/秒` 持续计入音频输入（双路空挂 1 小时约 `0.69 USD` ≈ 5 元人民币）。
