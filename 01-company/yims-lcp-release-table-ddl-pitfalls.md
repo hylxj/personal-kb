@@ -1,9 +1,9 @@
 ---
 title: YIMs+（LCP）平台发版机制与典型隐藏坑避坑手册
 category: 01-company
-tags: [yims, lcp, release, spreadjs, vue-row-key, ddl, mysql8, base_code]
-summary: 总结 YIMs+ 146→147 发版自动 DDL 机制、MasterTableSource 重复 id 与分页返回值坑、SpreadJS 19.2.1 按钮失效、base_code 并发撞号、MySQL 8.0 year_month 保留字及字段超长引发 Vue 假报错的根因与解法。
-updated: 2026-12-30
+tags: [yims, lcp, release, system_menu, layout, spreadjs, vue-row-key, ddl, mysql8, base_code]
+summary: 总结 YIMs+ 146→147 发版自动 DDL 机制、system_menu 写 NULL 导入 147 变空串致顶部导航塌陷、发版漏非主键索引、业务配置表不同步、MasterTableSource 重复 id 与分页返回值坑、SpreadJS 19.2.1 按钮失效、base_code 并发撞号、MySQL 8.0 year_month 保留字及字段超长引发 Vue 假报错的根因与解法。
+updated: 2026-12-31
 sources: [b379e41e-fc60-41e6-a28a-35f7086c9280, fdf74319-02da-420a-b8b0-e648929a61bc, d6ad9c28-49f5-40c9-81bf-9e5ac2dce9b1]
 ---
 
@@ -47,3 +47,21 @@ sources: [b379e41e-fc60-41e6-a28a-35f7086c9280, fdf74319-02da-420a-b8b0-e648929a
   2. **先跑纯 DML 事务去重**（`START TRANSACTION; DELETE c FROM tbl c JOIN (SELECT uk_cols, MAX(id) keep_id ... HAVING COUNT(*)>1) d ON ... AND c.id < d.keep_id; COMMIT;`），保留最新操作状态；
   3. **再在事务外跑纯 DDL** `ALTER TABLE ... ADD UNIQUE KEY / ADD KEY` 一次性补齐所有缺失唯一索引与查询索引（如 `idx_ai_status_time`）。
 - **防复发**：每次 146→147 首次发版带入新物理表后，第一时间复查 147 的 `UNIQUE KEY` 是否齐全；或者在 146 建表时同步把唯一索引登记到 `base_data_source_index`。
+
+## 8. `system_menu` 写 `NULL` 导入 147 变空串 `''` 致顶部导航塌陷（2026-12-24 & 2026-12-31 二次踩坑）
+
+- **典型现象**：在 146 开发/测试完全正常的页面，一发版导入 147 后打开，顶部深色导航栏（`YIMs | 周期报告 | 黄宇`）被挤在页面左侧约 37% 宽、下方整片纯白空白，左侧菜单树和主表被整体挤到右侧 63%。
+- **根因链路**：
+  1. `system_menu` 物理表结构为 `` `layout` varchar(20) DEFAULT '' ``、`` `theme` varchar(20) DEFAULT '' ``、`` `flatten_children` bit(1) DEFAULT b'1' ``；
+  2. SQL 建菜单时若将目录/页面（`type IN (1, 2)`）写成 `flatten_children = b'0', layout = NULL, theme = NULL`：
+     - **146 上潜伏不报错**：前端对 JSON `null` 触发默认回退 `'top'`；
+     - **发版导入 147 立刻爆发**：平台发版执行新行 `INSERT` 时跳过 `null` 字段，MySQL 填入列默认值空字符串 `''`；前端收到 `layout = ''` 不触发回退，`'' !== 'top'` 直接掉进左侧栏布局分支；
+     - 即使曾在 147 单独修过 `layout='top'`，若 146 源库未同步清零，重发时 146 上的 `flatten_children=0` 仍会把 147 覆盖回 `0`。
+- **永久根治（三层防线）**：
+  1. **清零存量**：用 `sql/79_dml_fix_all_menu_layout_top_146_147_20261231.sql` 在 **146 与 147 双库同时执行**，将全部 43 个自建 `type IN (1,2)` 菜单统一改为 `layout='top', theme='light', flatten_children=b'1'`，183 个 `type=3` 按钮改为 `layout='', theme='', flatten_children=b'1'`；
+  2. **锁死 SQL 生成红线**：已落地强制规则 `.agents/rules/yims-system-menu-release-guard.md` 并同步写入三大建模块 skill，凡写 `system_menu` 严禁 `NULL`，`type IN (1,2)` 必写 `b'1', 'top', 'light'` 且 `ON DUPLICATE KEY UPDATE` 必含这 3 列；
+  3. **发版后巡检/平台兜底**：发版后跑一行 `SELECT COUNT(*) FROM system_menu WHERE deleted=0 AND type IN (1,2) AND (layout IS NULL OR layout='' OR theme IS NULL OR theme='')` 必须为 `0`；最彻底则由平台研发改 `system_menu.layout` 列默认值为 `'top'`（或前端判断 `(!layout || layout === 'top')`）。
+
+## 9. 业务配置表数据不随 146→147 发版同步（如 `yims_ai_report_schedule_config`）
+
+- 平台发版仅同步元数据表，**不同步业务表内数据**。例如 12-30 能源报表发版后，147 上 `yims_ai_report_schedule_config` 仍只有旧的 8 条（缺 7 条能源报告注册记录且缺 `uk_report_code`），需用 `sql/80_dml_147_sync_energy_ai_schedule_config_20261231.sql`（`WHERE NOT EXISTS` 幂等事务）补齐到 147，夜间 `aiReportIdleDispatcher` 才会调度能源报告跑 AI。

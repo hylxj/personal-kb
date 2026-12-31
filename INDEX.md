@@ -1,16 +1,16 @@
 # 个人知识库总索引（INDEX）
 
-> 自动生成于 `2026-12-30 22:32` · 共收录 **39** 篇知识卡片。
+> 自动生成于 `2026-12-31 08:11` · 共收录 **39** 篇知识卡片。
 > 维护原则：**新增前必先查重；同主题直接更新合并，绝不新建冗余副本。**
 
 ## 公司项目 (`01-company/`) — 25 篇
 
 | 文档 | 标签 | 摘要 | 更新日期 |
 | :--- | :--- | :--- | :--- |
+| [YIMs+（LCP）平台发版机制与典型隐藏坑避坑手册](01-company/yims-lcp-release-table-ddl-pitfalls.md) | yims / lcp / release / system_menu / layout / spreadjs | 总结 YIMs+ 146→147 发版自动 DDL 机制、system_menu 写 NULL 导入 147 变空串致顶部导航塌陷、发版漏非主键索引、业务配置表不同步、MasterTableSource 重复 id 与分页返回值坑、SpreadJS 19.2.1 按钮失效、base_code 并发撞号、MySQL 8.0 year_month 保留字及字段超长引发 Vue 假报错的根因与解法。 | 2026-12-31 |
 | [YIMs+ 报修联动变化点「外部流转」跳过节点校验与字段被覆盖排查（repairChangePushState）](01-company/yims-change-point-bpm-validation-pitfalls.md) | yims-plus / change-point / equipment-repair / bpm / validation / repairChangePushState | 定位 YIMs+ 变化点流转到「检技确认（节点5）」时因缺必填项（如「修了/换了什么?」）卡死且无法补填的根因，还原历史归档表追踪覆盖真相，并确立外部流转前置校验与自动兜底修复方案。 | 2026-12-30 |
 | [YIMs+ 能源周期报表全套体系（配置联动 + 7 张报表 + 人工总结 + PPT 投屏改版）](01-company/yims-energy-reports-and-configs.md) | yims-plus / energy-report / spreadjs / starrocks / ai-report / ppt-report | 记录 YIMs+ 周期报告→能源报告模块从 0 到 1 全套架构（Phase 1 能源生产线/期基准/期目标/市政电量/计划产量 4 大前置配置、Phase 2 全厂与分 5 课 7 张能源报表及年度月度总调度）、仪表台账去「占比」+ 1表多线按当日报工产量动态均摊电量，及生产性管理报告与计划书改版。 | 2026-12-30 |
 | [YIMs+ 四大核心指标（稼动率/不良率/直行率/达成率）规则统一与 20 项源码改造（sql/78）](01-company/yims-four-core-kpi-rules-and-alignment.md) | yims-plus / kpi-formula / DailyRateHistoryTask / active-rate / ng-rate / straight-rate | YIMs+ 稼动率/不良率/直行率/达成率四大核心指标对标 2026-12-16 确认版 F 列全量核对与 20 项平台函数/看板改造（sql/78），以及 MySQL 元组 IN 雪花 ID 丢精度等 4 个核心避坑点。 | 2026-12-30 |
-| [YIMs+（LCP）平台发版机制与典型隐藏坑避坑手册](01-company/yims-lcp-release-table-ddl-pitfalls.md) | yims / lcp / release / spreadjs / vue-row-key / ddl | 总结 YIMs+ 146→147 发版自动 DDL 机制、MasterTableSource 重复 id 与分页返回值坑、SpreadJS 19.2.1 按钮失效、base_code 并发撞号、MySQL 8.0 year_month 保留字及字段超长引发 Vue 假报错的根因与解法。 | 2026-12-30 |
 | [基恩士 KEYENCE SR-G100 无线扫码枪断连排查与重新配对 SOP](01-company/keyence-sr-g100-scanner-pairing.md) | 基恩士 / KEYENCE / SR-G100 / SR-UB1 / 扫码枪 / 车间硬件 | 记录公司车间产线基恩士 SR-G100 + SR-UB1 无线扫码枪现场扫不出字的完整排查步骤、指示灯前后对比及标准重新配对流程。 | 2026-12-29 |
 | [YIMs+ 后台定时任务调用 Agno 智能体 4 个底层 Bug 与闲时错峰调度体系](01-company/yims-agno-ai-report-graalvm-restapi.md) | yims / agno / graalvm / restapi / ai-report / scheduler | 定位 YIMs+ 后台定时任务调 Agno 的 4 个非鉴权底层 Bug（OkHttp multipart 正则不匹配、RestManager 顶层数组返 null、GraalVM LinkedHashMap 调 JSON.stringify 得 "{}"、/c-session-detail-new 对非流式后台任务 15s 误判僵尸 CANCELLED），确立纯只读 /agno/c-sessions/{sid} 轮询与全厂 8 类 AI 报告闲时错峰调度体系。 | 2026-12-29 |
 | [服务器宕机应急——品质/设备点检离线 Excel 共享盘双向同步架构](01-company/yims-emergency-offline-excel-sync.md) | yims / disaster-recovery / excel / smb / docker / python | 记录将现场点检与 YIMs+ 服务器物理解耦的应急方案：基于 192.168.0.85 共享盘 + 146/147 Python Docker 服务实现防呆模板自动生成、简化命名离线填报、恢复后 Dry-Run 预检 + 逐文件事务入库 + 原生 BPM 推送。 | 2026-12-29 |
